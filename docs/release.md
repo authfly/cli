@@ -137,7 +137,23 @@ go run ./tools/channelverify verify channel.json channel.json.sig        # what 
 - **Stolen key:** the thief also needs the touch (and the PIN if set): set a FIDO2 PIN. Treat it like a leak anyway:
   rotate and remove the old key from `TrustedKeys` in the next CLI.
 
-## Release
+## Release from GitHub Actions (no YubiKey, no local Docker)
+
+`.github/workflows/release.yml` (Actions → release → Run workflow, on `main` only) runs the same `tools/release-public.sh` on `ubuntu-latest`.
+Inputs: `version` (e.g. `0.5.0`), `dry_run` (default `true`), `publish_npm` (default `false`).
+
+- `dry_run=true`: `tools/deps.sh`, `go vet`, `go test`, then `--dry-run` (binaries, Console, both images, channel.json), `tools/npm-pack.sh`,
+  signs channel.json with the CI key and `--attach` verifies it with the CLI's built-in `TrustedKeys`. No image push, tag or release.
+- `dry_run=false`: GHCR login (`GITHUB_TOKEN`, `packages: write`; the `authfly` and `console` packages must allow `authfly/cli` write access
+  in their package settings), `--prepare`, sign, `--publish` (tag `v<version>` + GitHub release). With `publish_npm=true` it then publishes
+  `@authfly/cli-*` and `authfly` with the repo secret `NPM_TOKEN` (fails if empty). Run it only on the owner's explicit go.
+- **CI signing key:** an `ssh-ed25519` key (`authfly-release-ci`, `SHA256:y/KD9LNPLDzZq54W88H97EzTNHwGhGH8McbUUF+Qxf4`) trusted in `TrustedKeys` next to the
+  YubiKey. Its private half exists only as the repo secret `CHANNEL_SIGNING_KEY`; the workflow writes it to a 0600 file in `$RUNNER_TEMP` and
+  deletes it afterwards. Rotate: `ssh-keygen -t ed25519 -N '' -C authfly-release-ci`, `gh secret set CHANNEL_SIGNING_KEY -R authfly/cli < key`, replace the
+  `TrustedKeys` line in the next CLI release (keep the old one while older CLIs are in use). The YubiKey flow below still works; either key suffices.
+- Trust note: whoever can run workflows on `main` (or read the secret) can sign a channel. Protect `main` and the secret accordingly.
+
+## Release (local, YubiKey)
 
 ```sh
 bash tools/deps.sh && bun run test                       # pins in deps.lock, green tests

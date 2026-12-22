@@ -16,8 +16,8 @@ import (
 // Channel signatures (docs/release.md#signing).
 //
 // channel.json is published with a detached channel.json.sig in the SSHSIG format of OpenSSH (PROTOCOL.sshsig), as
-// written by `ssh-keygen -Y sign -n authfly-channel -f <key> channel.json`. The release key is a FIDO2 security key
-// (sk-ssh-ed25519@openssh.com on a YubiKey); plain ssh-ed25519 keys are accepted too (tests, a spare key). The
+// written by `ssh-keygen -Y sign -n authfly-channel -f <key> channel.json`. The release keys are a FIDO2 security key
+// (sk-ssh-ed25519@openssh.com on a YubiKey) and the plain ssh-ed25519 CI key of .github/workflows/release.yml. The
 // signature covers the exact bytes of channel.json, so every release, checksum and image digest in it. CLIs up to
 // 0.4.0 never fetch the .sig, so the same channel.json keeps working for them.
 //
@@ -42,6 +42,9 @@ var TrustedKeys = []string{
 	// YubiKey Security Key NFC (FIDO2), resident, application ssh:authfly-release.
 	// SHA256:dhhWLt7kJTEad+0i8nBdu8MHeA5SgPDYQNXQmL8oPGc
 	"sk-ssh-ed25519@openssh.com AAAAGnNrLXNzaC1lZDI1NTE5QG9wZW5zc2guY29tAAAAIEE96BHnD/bfSH23hMnp6FiXGdWq0sDOTZzZW4PUSCpEAAAAE3NzaDphdXRoZmx5LXJlbGVhc2U= authfly release",
+	// CI release key (private half: GitHub Actions secret CHANNEL_SIGNING_KEY, used by .github/workflows/release.yml).
+	// SHA256:y/KD9LNPLDzZq54W88H97EzTNHwGhGH8McbUUF+Qxf4
+	"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEhVurvqUjnTnvrCIVTC2xpgDmYAke4xPgb513oTLkFO authfly-release-ci",
 }
 
 // trustedKeys is what LoadManifest uses (tests and the authfly_e2ekeys build swap or extend it).

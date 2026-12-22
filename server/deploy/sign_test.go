@@ -119,9 +119,12 @@ func wantSigErr(t *testing.T, name string, err error, sub string) {
 
 func TestBuiltInKeyring(t *testing.T) {
 	r := ring(t, TrustedKeys...)
-	if len(r) != 1 || r[0].Fingerprint() != "SHA256:dhhWLt7kJTEad+0i8nBdu8MHeA5SgPDYQNXQmL8oPGc" ||
+	if len(r) != 2 || r[0].Fingerprint() != "SHA256:dhhWLt7kJTEad+0i8nBdu8MHeA5SgPDYQNXQmL8oPGc" ||
 		r[0].Key.Type() != ssh.KeyAlgoSKED25519 || skApplication(r[0].Key) != "ssh:authfly-release" {
-		t.Fatalf("built-in release key: %+v", r)
+		t.Fatalf("built-in YubiKey release key: %+v", r)
+	}
+	if r[1].Fingerprint() != "SHA256:y/KD9LNPLDzZq54W88H97EzTNHwGhGH8McbUUF+Qxf4" || r[1].Key.Type() != ssh.KeyAlgoED25519 || r[1].Comment != "authfly-release-ci" {
+		t.Fatalf("built-in CI release key: %+v", r[1])
 	}
 	if _, err := Keyring([]string{"ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAAAgQC7 x"}); err == nil {
 		t.Error("an rsa key must be refused")

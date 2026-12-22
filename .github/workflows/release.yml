@@ -1,0 +1,109 @@
+name: release
+# Manual release of the public channel (tools/release-public.sh). dry_run=true builds everything, signs channel.json with the
+# CI key and verifies it with the CLI's built-in keys, but pushes no images, tag or release. Needs the repo secret
+# CHANNEL_SIGNING_KEY (private ssh-ed25519 key; its public half is in TrustedKeys, server/deploy/sign.go).
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version without v, e.g. 0.5.0"
+        type: string
+        required: true
+      dry_run:
+        description: "Build and verify signing only: no images pushed, no tag, no GitHub release"
+        type: boolean
+        default: true
+      publish_npm:
+        description: "Publish npm packages (@authfly/cli-*, authfly) after the GitHub release (dry_run=false only)"
+        type: boolean
+        default: false
+permissions:
+  contents: write
+  packages: write
+concurrency:
+  group: release
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      VERSION: ${{ inputs.version }}
+      DRY_RUN: ${{ inputs.dry_run }}
+      PUBLISH_NPM: ${{ inputs.publish_npm }}
+    steps:
+      - name: validate inputs
+        run: |
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]] || { echo "bad version: $VERSION" >&2; exit 1; }
+          if [ "$PUBLISH_NPM" = true ] && [ "$DRY_RUN" = true ]; then echo "publish_npm needs dry_run=false" >&2; exit 1; fi
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version-file: go.mod }
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - uses: docker/setup-buildx-action@v3
+        with: { driver-opts: network=host }
+      - name: pins are on each dependency's main
+        run: bash tools/deps.sh --check
+      - name: deps, vet, test
+        run: |
+          bash tools/deps.sh
+          go vet ./...
+          go test ./...
+
+      # dry run: nothing leaves the runner
+      - name: dry run build ($VERSION)
+        if: inputs.dry_run
+        run: bash tools/release-public.sh "$VERSION" --dry-run
+      - name: dry run npm pack
+        if: inputs.dry_run
+        run: bash tools/npm-pack.sh "$VERSION"
+
+      # real release
+      - name: login ghcr.io
+        if: ${{ !inputs.dry_run }}
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: prepare (build, push images, channel.json)
+        if: ${{ !inputs.dry_run }}
+        run: bash tools/release-public.sh "$VERSION" --prepare
+
+      - name: sign channel.json
+        env:
+          CHANNEL_SIGNING_KEY: ${{ secrets.CHANNEL_SIGNING_KEY }}
+        run: |
+          [ -n "$CHANNEL_SIGNING_KEY" ] || { echo "secret CHANNEL_SIGNING_KEY is empty" >&2; exit 1; }
+          key=$RUNNER_TEMP/channel_signing_key
+          umask 077
+          printf '%s\n' "$CHANNEL_SIGNING_KEY" > "$key"
+          chmod 600 "$key"
+          cp dist/release/"$VERSION"/channel.json "$RUNNER_TEMP/channel.json"
+          ssh-keygen -Y sign -f "$key" -n authfly-channel "$RUNNER_TEMP/channel.json"
+          echo "signed channel.json (sha256 $(sha256sum "$RUNNER_TEMP/channel.json" | cut -d' ' -f1))"
+      - name: remove signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/channel_signing_key"
+
+      - name: verify signature with the CLI's built-in keys (attach, uploads nothing)
+        if: inputs.dry_run
+        run: bash tools/release-public.sh "$VERSION" --attach --sig "$RUNNER_TEMP/channel.json.sig"
+      - name: publish (tag v$VERSION, GitHub release)
+        if: ${{ !inputs.dry_run }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash tools/release-public.sh "$VERSION" --publish --sig "$RUNNER_TEMP/channel.json.sig"
+      - name: publish npm
+        if: ${{ !inputs.dry_run && inputs.publish_npm }}
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          [ -n "$NODE_AUTH_TOKEN" ] || { echo "secret NPM_TOKEN is empty: the GitHub release is out, npm is not" >&2; exit 1; }
+          bash tools/npm-pack.sh "$VERSION"
+          for t in dist/npm/authfly-cli-*.tgz; do npm publish --access public "$t"; done
+          npm publish --access public "dist/npm/authfly-$VERSION.tgz"
