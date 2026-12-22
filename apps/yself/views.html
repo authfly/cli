@@ -1,0 +1,493 @@
+{{- define "yself_header_actions__signed_edit" -}}
+{{- af_render "authfly_icon" (ui8kit_dict "Name" "pencil" "Size" "sm") -}}
+{{- ui8kit_render "text" (ui8kit_dict "Tag" "span" "Class" "hidden sm:inline" "Children" (index .T "edit")) -}}
+{{- end -}}
+
+{{- define "yself_header_actions__signed" -}}
+{{- ui8kit_render "button" (ui8kit_dict "Href" "/me" "Class" (af_skin "button" "outline") "Attrs" (af_attrs "data-testid" "nav-edit") "Children" (yself_render "yself_header_actions__signed_edit" .)) -}}
+{{- af_render "authfly_form" (ui8kit_dict "Action" "/auth/logout" "Children" (ui8kit_render "button" (ui8kit_dict "Type" "submit" "Class" (af_skin "button" "ghost" "w-10 px-0") "AriaLabel" (index .T "signout") "Attrs" (af_attrs "data-testid" "signout" "title" (index .T "signout")) "Children" (af_render "authfly_icon" (ui8kit_dict "Name" "log-out" "Size" "sm"))))) -}}
+{{- end -}}
+
+{{- define "yself_header_actions__anon" -}}
+{{- af_render "authfly_icon" (ui8kit_dict "Name" "log-in" "Size" "sm") -}}{{index .T "signin"}}
+{{- end -}}
+
+{{- define "yself_header_actions" -}}
+{{- if .Signed -}}
+{{- af_render "authfly_group" (ui8kit_dict "Gap" "2" "Align" "center" "Children" (yself_render "yself_header_actions__signed" .)) -}}
+{{- else -}}
+{{- ui8kit_render "button" (ui8kit_dict "Href" "/auth/login" "Class" (af_skin "button" "default") "Attrs" (af_attrs "data-testid" "nav-signin") "Children" (yself_render "yself_header_actions__anon" .)) -}}
+{{- end -}}
+{{- end -}}
+
+{{- define "yself_shell__body" -}}
+{{- ui8kit_render "link" (ui8kit_dict "Href" "#main" "Class" "sr-only focus:not-sr-only" "Children" (index .C.T "skip")) -}}
+{{- rpui_render "rpui_header" (ui8kit_dict "BrandHref" "/" "BrandIcon" "at-sign" "Brand" "YSELF" "Locale" .C.Lang "Path" .C.Path "ThemeLabel" (index .C.T "theme") "Actions" (yself_render "yself_header_actions" .C)) -}}
+{{- ui8kit_render "box" (ui8kit_dict "Tag" "main" "Class" "w-full" "Attrs" (af_attrs "id" "main") "Children" .Body) -}}
+{{- end -}}
+
+{{- define "yself_shell" -}}
+{{- rpui_render "rpui_document" (ui8kit_dict "Meta" .C.Meta "Body" (yself_render "yself_shell__body" .)) -}}
+{{- end -}}
+
+{{- define "yself_feature__text" -}}
+{{- af_render "authfly_title" (ui8kit_dict "Level" 3 "Title" .Title) -}}
+{{- ui8kit_render "text" (ui8kit_dict "Class" (af_text "muted") "Children" .Lead) -}}
+{{- end -}}
+
+{{- define "yself_feature__body" -}}
+{{- af_render "authfly_icon_badge" (ui8kit_dict "Icon" .Icon) -}}
+{{- af_render "authfly_stack" (ui8kit_dict "Gap" "2" "Children" (yself_render "yself_feature__text" .)) -}}
+{{- end -}}
+
+{{- define "yself_feature" -}}
+{{- af_render "authfly_card" (ui8kit_dict "Attrs" (af_attrs "data-testid" "feature") "Children" (yself_render "yself_feature__body" .)) -}}
+{{- end -}}
+
+{{- define "yself_step__body" -}}
+{{- ui8kit_render "text" (ui8kit_dict "Tag" "span" "Class" "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground" "Children" .N) -}}
+{{- ui8kit_render "text" (ui8kit_dict "Class" "text-base text-foreground" "Children" .S) -}}
+{{- end -}}
+
+{{- define "yself_step" -}}
+{{- af_render "authfly_group" (ui8kit_dict "Gap" "4" "Align" "start" "Children" (yself_render "yself_step__body" .)) -}}
+{{- end -}}
+
+{{- define "yself_cta__edit" -}}{{- af_render "authfly_icon" (ui8kit_dict "Name" "pencil" "Size" "sm") -}}{{index .T "edit"}}{{- end -}}
+{{- define "yself_cta__signin" -}}{{- af_render "authfly_icon" (ui8kit_dict "Name" "log-in" "Size" "sm") -}}{{index .T "signin"}}{{- end -}}
+
+{{- define "yself_cta_buttons__body" -}}
+{{- if .C.Signed -}}
+{{- ui8kit_render "button" (ui8kit_dict "Href" "/me" "Class" (af_skin "button" "default" "h-12 px-6 text-base") "Attrs" (af_attrs "data-testid" "cta-edit") "Children" (yself_render "yself_cta__edit" .)) -}}
+{{- if .P -}}
+{{- ui8kit_render "button" (ui8kit_dict "Href" (af_cat "/" .P.Handle) "Class" (af_skin "button" "outline" "h-12 px-6 text-base") "Attrs" (af_attrs "data-testid" "cta-view") "Children" (af_cat "yself.link/" .P.Handle)) -}}
+{{- end -}}
+{{- else -}}
+{{- ui8kit_render "button" (ui8kit_dict "Href" "/auth/login" "Class" (af_skin "button" "default" "h-12 px-6 text-base") "Attrs" (af_attrs "data-testid" "cta-signin") "Children" (yself_render "yself_cta__signin" .)) -}}
+{{- ui8kit_render "button" (ui8kit_dict "Href" (af_cat .Accounts "/auth/sign-up") "Class" (af_skin "button" "outline" "h-12 px-6 text-base") "Attrs" (af_attrs "data-testid" "cta-signup") "Children" (index .T "signup")) -}}
+{{- end -}}
+{{- end -}}
+
+{{- define "yself_cta_buttons" -}}
+{{- ui8kit_render "box" (ui8kit_dict "Class" "flex flex-wrap items-center justify-center gap-4" "Children" (yself_render "yself_cta_buttons__body" .)) -}}
+{{- end -}}
+
+{{- define "yself_landing__example" -}}{{index .T "hero.example"}}: yself.link/wmaster{{- af_render "authfly_icon" (ui8kit_dict "Name" "arrow-right" "Size" "sm") -}}{{- end -}}
+
+{{- define "yself_landing__hero" -}}
+{{- af_render "authfly_badge" (ui8kit_dict "Variant" "outline" "Label" (index .T "hero.kicker")) -}}
+{{- ui8kit_render "text" (ui8kit_dict "Tag" "h1" "Class" "text-4xl font-bold tracking-tight text-foreground md:text-5xl" "Attrs" (af_attrs "id" "hero-title") "Children" (index .T "hero.title")) -}}
+{{- ui8kit_render "text" (ui8kit_dict "Class" "text-lg text-muted-foreground" "Children" (index .T "hero.lead")) -}}
+{{- yself_render "yself_cta_buttons" . -}}
+{{- ui8kit_render "link" (ui8kit_dict "Href" "/wmaster" "Class" (af_skin "link" "text-sm text-muted-foreground") "Attrs" (af_attrs "data-testid" "example") "Children" (yself_render "yself_landing__example" .)) -}}
+{{- end -}}
+
+{{- define "yself_landing__features" -}}
+{{- yself_render "yself_feature" (ui8kit_dict "Icon" "shield-check" "Title" (index .T "f1.t") "Lead" (index .T "f1.d")) -}}
+{{- yself_render "yself_feature" (ui8kit_dict "Icon" "link" "Title" (index .T "f2.t") "Lead" (index .T "f2.d")) -}}
+{{- yself_render "yself_feature" (ui8kit_dict "Icon" "palette" "Title" (index .T "f3.t") "Lead" (index .T "f3.d")) -}}
+{{- end -}}
+
+{{- define "yself_landing__steps" -}}
+{{- yself_render "yself_step" (ui8kit_dict "N" "1" "S" (index .T "how.1")) -}}
+{{- yself_render "yself_step" (ui8kit_dict "N" "2" "S" (index .T "how.2")) -}}
+{{- yself_render "yself_step" (ui8kit_dict "N" "3" "S" (index .T "how.3")) -}}
+{{- end -}}
+
+{{- define "yself_landing__how" -}}
+{{- ui8kit_render "text" (ui8kit_dict "Tag" "h2" "Class" "text-3xl font-bold tracking-tight text-foreground" "Attrs" (af_attrs "id" "how-title") "Children" (index .T "how.t")) -}}
+{{- af_render "authfly_stack" (ui8kit_dict "Gap" "4" "Children" (yself_render "yself_landing__steps" .)) -}}
+{{- end -}}
+
+{{- define "yself_landing__cta" -}}
+{{- ui8kit_render "text" (ui8kit_dict "Tag" "h2" "Class" "text-2xl font-bold text-foreground" "Attrs" (af_attrs "id" "cta-title") "Children" (index .T "cta.t")) -}}
+{{- ui8kit_render "text" (ui8kit_dict "Class" (af_text "muted") "Children" (index .T "cta.d")) -}}
+{{- yself_render "yself_cta_buttons" . -}}
+{{- end -}}
+
+{{- define "yself_landing__body" -}}
+{{- ui8kit_render "box" (ui8kit_dict "Tag" "section" "Class" "w-full px-4 py-16 md:py-24" "Attrs" (af_attrs "aria-labelledby" "hero-title" "data-testid" "hero") "Children" (af_render "authfly_stack" (ui8kit_dict "Gap" "6" "Align" "center" "Class" "mx-auto max-w-3xl text-center" "Children" (yself_render "yself_landing__hero" .)))) -}}
+{{- ui8kit_render "box" (ui8kit_dict "Tag" "section" "Class" "w-full bg-muted px-4 py-16" "Attrs" (af_attrs "aria-label" (index .T "f2.t")) "Children" (ui8kit_render "box" (ui8kit_dict "Class" "mx-auto grid w-full max-w-6xl gap-6 md:grid-cols-3" "Children" (yself_render "yself_landing__features" .)))) -}}
+{{- ui8kit_render "box" (ui8kit_dict "Tag" "section" "Class" "w-full px-4 py-16" "Attrs" (af_attrs "aria-labelledby" "how-title") "Children" (af_render "authfly_stack" (ui8kit_dict "Gap" "8" "Class" "mx-auto max-w-2xl" "Children" (yself_render "yself_landing__how" .)))) -}}
+{{- ui8kit_render "box" (ui8kit_dict "Tag" "section" "Class" "w-full px-4 pb-24" "Attrs" (af_attrs "aria-labelledby" "cta-title") "Children" (af_render "authfly_stack" (ui8kit_dict "Gap" "6" "Align" "center" "Class" "mx-auto max-w-3xl rounded-2xl bg-card p-8 text-center shadow-sm md:p-12" "Children" (yself_render "yself_landing__cta" .)))) -}}
+{{- end -}}
+
+{{- define "yself_landing" -}}
+{{- yself_render "yself_shell" (ui8kit_dict "C" .C "Body" (yself_render "yself_landing__body" .)) -}}
+{{- end -}}
+
+{{- define "yself_login_failed__card" -}}
+{{- af_render "authfly_head" (ui8kit_dict "Id" "lf" "Title" (index .T "login.failed")) -}}
+{{- af_render "authfly_alert" (ui8kit_dict "Tone" "destructive" "Icon" "circle-alert" "Id" "lf-error" "TestId" "authfly-error" "Message" .Msg) -}}
+{{- ui8kit_render "button" (ui8kit_dict "Href" "/auth/login" "Class" (af_skin "button" "default" "w-full") "Children" (index .T "login.retry")) -}}
+{{- end -}}
+
+{{- define "yself_login_failed" -}}
+{{- yself_render "yself_shell" (ui8kit_dict "C" .C "Body" (ui8kit_render "box" (ui8kit_dict "Class" "px-4 py-16" "Children" (af_render "authfly_card" (ui8kit_dict "Class" (af_skin "widgetCard") "Attrs" (af_attrs "data-testid" "login-failed") "Children" (yself_render "yself_login_failed__card" .)))))) -}}
+{{- end -}}
+
+{{- define "yself_not_found__card" -}}
+{{- af_render "authfly_icon_badge" (ui8kit_dict "Icon" "search-x") -}}
+{{- af_render "authfly_head" (ui8kit_dict "Id" "nf" "Title" (index .T "nf.title") "Lead" (index .T "nf.lead")) -}}
+{{- ui8kit_render "button" (ui8kit_dict "Href" "/" "Class" (af_skin "button" "default" "w-full") "Children" (index .T "nf.home")) -}}
+{{- end -}}
+
+{{- define "yself_not_found" -}}
+{{- yself_render "yself_shell" (ui8kit_dict "C" .C "Body" (ui8kit_render "box" (ui8kit_dict "Class" "px-4 py-16" "Children" (af_render "authfly_card" (ui8kit_dict "Class" (af_skin "widgetCard") "Attrs" (af_attrs "data-testid" "not-found") "Children" (yself_render "yself_not_found__card" .)))))) -}}
+{{- end -}}
+
+{{- define "yself_avatar_view" -}}
+{{- if .Avatar -}}
+{{- ui8kit_render "image" (ui8kit_dict "Src" (af_cat "/avatars/" .Avatar) "Alt" (yself_non_empty .Name .Handle) "Width" "96" "Height" "96" "Class" (yself_avatar_cls .) "Decoding" "async") -}}
+{{- else -}}
+{{- ui8kit_render "text" (ui8kit_dict "Tag" "span" "Class" "inline-flex h-24 w-24 shrink-0 items-center justify-center rounded-full border-4 border-border bg-secondary text-3xl font-bold text-secondary-foreground" "Attrs" (af_attrs "aria-hidden" "true" "data-testid" "initials") "Children" (yself_initials .Name .Handle)) -}}
+{{- end -}}
+{{- end -}}
+
+{{- define "yself_profile_view__head" -}}
+{{- ui8kit_render "text" (ui8kit_dict "Tag" .HeadingTag "Class" "text-2xl font-bold" "Attrs" (af_attrs "data-testid" "profile-name") "Children" (yself_non_empty .P.Name .P.Handle)) -}}
+{{- ui8kit_render "text" (ui8kit_dict "Tag" "span" "Class" "text-sm opacity-75" "Children" (af_cat "@" .P.Handle)) -}}
+{{- if .P.Bio -}}
+{{- ui8kit_render "text" (ui8kit_dict "Class" "max-w-md text-base" "Attrs" (af_attrs "data-testid" "profile-bio") "Children" .P.Bio) -}}
+{{- end -}}
+{{- end -}}
+
+{{- define "yself_profile_view__link_inner" -}}
+{{- if .Icon -}}{{- af_render "authfly_icon" (ui8kit_dict "Name" .Icon "Size" "sm") -}}{{- end -}}
+{{- ui8kit_render "text" (ui8kit_dict "Tag" "span" "Class" "truncate" "Children" .Title) -}}
+{{- end -}}
+
+{{- define "yself_profile_view__links" -}}
+{{- $p := .P -}}
+{{- range .Links -}}
+{{- if .Enabled -}}
+{{- ui8kit_render "link" (ui8kit_dict "Href" .URL "Rel" "noopener nofollow ugc" "Class" (yself_link_btn_cls $p) "Attrs" (af_attrs "data-testid" "profile-link") "Children" (yself_render "yself_profile_view__link_inner" .)) -}}
+{{- end -}}
+{{- end -}}
+{{- end -}}
+
+{{- define "yself_profile_view__body" -}}
+{{- yself_render "yself_avatar_view" .P -}}
+{{- af_render "authfly_stack" (ui8kit_dict "Gap" "2" "Align" "center" "Class" "min-w-0" "Children" (yself_render "yself_profile_view__head" .)) -}}
+{{- af_render "authfly_stack" (ui8kit_dict "Gap" "4" "Class" "w-full" "Attrs" (af_attrs "data-testid" "profile-links") "Children" (yself_render "yself_profile_view__links" .)) -}}
+{{- end -}}
+
+{{- define "yself_profile_view" -}}
+{{- af_render "authfly_stack" (ui8kit_dict "Gap" "6" "Align" "center" "Class" "mx-auto w-full max-w-md text-center" "Attrs" (af_attrs "data-testid" "profile") "Children" (yself_render "yself_profile_view__body" .)) -}}
+{{- end -}}
+
+{{- define "yself_public_page__made" -}}{{- af_render "authfly_icon" (ui8kit_dict "Name" "at-sign" "Size" "sm") -}}{{index .T "pub.made"}}{{- end -}}
+
+{{- define "yself_public_page__body" -}}
+{{- yself_render "yself_profile_view" (ui8kit_dict "T" .T "P" .P "Links" .Links "HeadingTag" "h1") -}}
+{{- ui8kit_render "link" (ui8kit_dict "Href" "/" "Class" "inline-flex items-center gap-2 text-xs opacity-75 hover:underline" "Attrs" (af_attrs "data-testid" "made-with") "Children" (yself_render "yself_public_page__made" .)) -}}
+{{- end -}}
+
+{{- define "yself_public_page" -}}
+{{- rpui_render "rpui_document" (ui8kit_dict "Meta" .Meta "Body" (ui8kit_render "box" (ui8kit_dict "Tag" "main" "Class" "flex w-full flex-col items-center gap-12 px-4 py-12" "Children" (yself_render "yself_public_page__body" .)))) -}}
+{{- end -}}
+
+{{- define "yself_section__title" -}}
+{{- af_render "authfly_icon" (ui8kit_dict "Name" .Icon "Size" "md") -}}
+{{- af_render "authfly_title" (ui8kit_dict "Level" 2 "Id" (af_cat .ID "-title") "Title" .Title) -}}
+{{- end -}}
+
+{{- define "yself_section__head" -}}
+{{- af_render "authfly_group" (ui8kit_dict "Gap" "2" "Align" "center" "Children" (yself_render "yself_section__title" .)) -}}
+{{- if .Hint -}}
+{{- ui8kit_render "text" (ui8kit_dict "Class" (af_text "muted") "Children" .Hint) -}}
+{{- end -}}
+{{- end -}}
+
+{{- define "yself_section__body" -}}
+{{- af_render "authfly_stack" (ui8kit_dict "Gap" "2" "Children" (yself_render "yself_section__head" .)) -}}
+{{.Body}}
+{{- end -}}
+
+{{- define "yself_section" -}}
+{{- af_render "authfly_card" (ui8kit_dict "Attrs" (af_attrs "id" .ID "data-testid" (af_cat "ed-" .ID) "aria-labelledby" (af_cat .ID "-title")) "Children" (yself_render "yself_section__body" .)) -}}
+{{- end -}}
+
+{{- define "yself_field_wrap__body" -}}
+{{- $for := af_str .For -}}
+{{- $hint := af_str .Hint -}}
+{{- $err := af_str .Error -}}
+{{- $hintId := af_iff $hint (af_cat $for "-hint") "" -}}
+{{- $errId := af_iff $err (af_cat $for "-error") "" -}}
+{{- ui8kit_render "label" (ui8kit_dict "For" $for "Class" (af_skin "label") "Children" (af_str .Label)) -}}
+{{.Control}}
+{{- if $hintId -}}{{- af_render "authfly_text" (ui8kit_dict "Class" (af_text "hint") "Attrs" (af_attrs "id" $hintId) "Children" $hint) -}}{{- end -}}
+{{- if $errId -}}{{- af_render "authfly_text" (ui8kit_dict "Class" "text-xs font-semibold text-destructive" "Attrs" (af_attrs "id" $errId) "Children" $err) -}}{{- end -}}
+{{- end -}}
+
+{{- define "yself_field_wrap" -}}
+{{- af_render "authfly_box" (ui8kit_dict "Class" "flex min-w-0 flex-col gap-2" "Children" (yself_render "yself_field_wrap__body" .)) -}}
+{{- end -}}
+
+{{- define "yself_text_input" -}}
+{{- $hintId := af_iff .Hint (af_cat .ID "-hint") "" -}}
+{{- $errId := af_iff .Err (af_cat .ID "-error") "" -}}
+{{- $desc := af_describe $hintId $errId -}}
+{{- $inv := af_iff .Err "true" "" -}}
+{{- $ctl := ui8kit_render "input" (ui8kit_dict "Type" "text" "ID" .ID "Name" .Name "Value" .Value "Required" .Required "Class" (af_skin "input") "AriaDescribedBy" $desc "AriaInvalid" $inv "Attrs" (af_attrs "autocomplete" .Autocomplete "maxlength" .MaxLen)) -}}
+{{- yself_render "yself_field_wrap" (ui8kit_dict "For" .ID "Label" .Label "Hint" .Hint "Error" .Err "Control" $ctl) -}}
+{{- end -}}
+
+{{- define "yself_choice__body" -}}
+{{- ui8kit_render "radio" (ui8kit_dict "ID" (af_cat .Name "-" .Value) "Name" .Name "Value" .Value "Checked" (eq .Value .Current) "Class" (af_skin "checkbox")) -}}{{.Label}}
+{{- end -}}
+
+{{- define "yself_choices__items" -}}
+{{- $name := .Name -}}
+{{- $cur := .Current -}}
+{{- $t := .T -}}
+{{- range $v := .Values -}}
+{{- ui8kit_render "label" (ui8kit_dict "For" (af_cat $name "-" $v) "Class" "flex h-10 items-center gap-2 rounded-md border border-border px-4 text-sm font-medium hover:bg-accent" "Children" (yself_render "yself_choice__body" (ui8kit_dict "Name" $name "Value" $v "Current" $cur "Label" (index $t (af_cat $name "." $v))))) -}}
+{{- end -}}
+{{- end -}}
+
+{{- define "yself_choices__body" -}}
+{{- ui8kit_render "box" (ui8kit_dict "Tag" "legend" "Class" (af_cat (af_text "subtitle") " pb-2") "Children" .Legend) -}}
+{{- ui8kit_render "box" (ui8kit_dict "Class" "flex flex-wrap gap-2" "Children" (yself_render "yself_choices__items" .)) -}}
+{{- end -}}
+
+{{- define "yself_choices" -}}
+{{- ui8kit_render "box" (ui8kit_dict "Tag" "fieldset" "Class" "grid gap-2" "Attrs" (af_attrs "data-testid" (af_cat "choice-" .Name)) "Children" (yself_render "yself_choices__body" .)) -}}
+{{- end -}}
+
+{{- define "yself_link_fields__row1" -}}
+{{- yself_render "yself_text_input" (ui8kit_dict "ID" (af_cat .Prefix "-title") "Name" "title" "Value" .Title "Label" (index .T "ed.linkTitle") "Hint" "" "Err" "" "Autocomplete" "off" "Required" true "MaxLen" "60") -}}
+{{- $urlID := af_cat .Prefix "-url" -}}
+{{- $errId := af_iff .Err (af_cat $urlID "-error") "" -}}
+{{- $inv := af_iff .Err "true" "" -}}
+{{- $urlCtl := ui8kit_render "input" (ui8kit_dict "Type" "text" "ID" $urlID "Name" "url" "Value" .URL "Required" true "Placeholder" "https://" "Class" (af_skin "input") "AriaDescribedBy" $errId "AriaInvalid" $inv "Attrs" (af_attrs "inputmode" "url" "autocomplete" "url" "maxlength" "2048")) -}}
+{{- yself_render "yself_field_wrap" (ui8kit_dict "For" $urlID "Label" (index .T "ed.linkURL") "Error" .Err "Control" $urlCtl) -}}
+{{- end -}}
+
+{{- define "yself_link_fields__enabled" -}}
+{{- ui8kit_render "checkbox" (ui8kit_dict "ID" (af_cat .Prefix "-enabled") "Name" "enabled" "Value" "1" "Checked" .Enabled "Class" (af_skin "checkbox")) -}}
+{{- ui8kit_render "label" (ui8kit_dict "For" (af_cat .Prefix "-enabled") "Class" (af_skin "label" "font-normal") "Children" (index .T "ed.linkEnabled")) -}}
+{{- end -}}
+
+{{- define "yself_link_fields__row2" -}}
+{{- $iconID := af_cat .Prefix "-icon" -}}
+{{- $selCtl := ui8kit_render "select" (ui8kit_dict "ID" $iconID "Name" "icon" "Value" .Icon "Options" (yself_icon_options .T) "Class" (af_skin "input")) -}}
+{{- yself_render "yself_field_wrap" (ui8kit_dict "For" $iconID "Label" (index .T "ed.linkIcon") "Control" $selCtl) -}}
+{{- af_render "authfly_group" (ui8kit_dict "Gap" "2" "Align" "center" "Class" "sm:pt-8" "Children" (yself_render "yself_link_fields__enabled" .)) -}}
+{{- end -}}
+
+{{- define "yself_link_fields" -}}
+{{- ui8kit_render "box" (ui8kit_dict "Class" "grid w-full gap-4 sm:grid-cols-2" "Children" (yself_render "yself_link_fields__row1" .)) -}}
+{{- ui8kit_render "box" (ui8kit_dict "Class" "grid w-full gap-4 sm:grid-cols-2" "Children" (yself_render "yself_link_fields__row2" .)) -}}
+{{- end -}}
+
+{{- define "yself_icon_submit" -}}
+{{- ui8kit_render "button" (ui8kit_dict "Type" "submit" "Disabled" .Disabled "Class" (af_skin "button" "outline" "w-10 px-0") "AriaLabel" .Label "Attrs" (af_attrs "title" .Label "data-testid" .TestId) "Children" (af_render "authfly_icon" (ui8kit_dict "Name" .Icon "Size" "sm"))) -}}
+{{- end -}}
+
+{{- define "yself_link_row__left" -}}
+{{- if .L.Icon -}}{{- af_render "authfly_icon" (ui8kit_dict "Name" .L.Icon "Size" "sm") -}}{{- end -}}
+{{- ui8kit_render "text" (ui8kit_dict "Tag" "span" "Class" "truncate font-semibold" "Children" .L.Title) -}}
+{{- if not .L.Enabled -}}{{- af_render "authfly_badge" (ui8kit_dict "Variant" "secondary" "TestId" "hidden-badge" "Label" (index .VM.C.T "ed.hidden")) -}}{{- end -}}
+{{- end -}}
+
+{{- define "yself_link_row__move_up" -}}
+{{- af_render "authfly_hidden" (ui8kit_dict "Name" "csrf" "Value" .VM.CSRF) -}}
+{{- af_render "authfly_hidden" (ui8kit_dict "Name" "dir" "Value" "up") -}}
+{{- yself_render "yself_icon_submit" (ui8kit_dict "Icon" "arrow-up" "Label" (index .VM.C.T "ed.up") "TestId" "move-up" "Disabled" (eq .I 0)) -}}
+{{- end -}}
+
+{{- define "yself_link_row__move_down" -}}
+{{- af_render "authfly_hidden" (ui8kit_dict "Name" "csrf" "Value" .VM.CSRF) -}}
+{{- af_render "authfly_hidden" (ui8kit_dict "Name" "dir" "Value" "down") -}}
+{{- yself_render "yself_icon_submit" (ui8kit_dict "Icon" "arrow-down" "Label" (index .VM.C.T "ed.down") "TestId" "move-down" "Disabled" (eq .I (yself_sub .N 1))) -}}
+{{- end -}}
+
+{{- define "yself_link_row__moves" -}}
+{{- af_render "authfly_form" (ui8kit_dict "Action" (af_cat "/me/links/" .L.ID "/move") "Children" (yself_render "yself_link_row__move_up" .)) -}}
+{{- af_render "authfly_form" (ui8kit_dict "Action" (af_cat "/me/links/" .L.ID "/move") "Children" (yself_render "yself_link_row__move_down" .)) -}}
+{{- end -}}
+
+{{- define "yself_link_row__top" -}}
+{{- af_render "authfly_group" (ui8kit_dict "Gap" "2" "Align" "center" "Class" "min-w-0" "Children" (yself_render "yself_link_row__left" .)) -}}
+{{- af_render "authfly_group" (ui8kit_dict "Gap" "2" "Align" "center" "Children" (yself_render "yself_link_row__moves" .)) -}}
+{{- end -}}
+
+{{- define "yself_link_row__edit_form" -}}
+{{- af_render "authfly_hidden" (ui8kit_dict "Name" "csrf" "Value" .VM.CSRF) -}}
+{{- $linkErr := "" -}}{{- if and (eq .VM.BadLink .L.ID) (ne .VM.BadLink 0) -}}{{- $linkErr = .VM.Err -}}{{- end -}}
+{{- yself_render "yself_link_fields" (ui8kit_dict "Prefix" (af_cat "l" .L.ID) "T" .VM.C.T "Title" .L.Title "URL" .L.URL "Icon" .L.Icon "Enabled" .L.Enabled "Err" $linkErr) -}}
+{{- ui8kit_render "box" (ui8kit_dict "Class" "flex" "Children" (ui8kit_render "button" (ui8kit_dict "Type" "submit" "Class" (af_skin "button" "default") "Attrs" (af_attrs "data-testid" "save-link") "Children" (index .VM.C.T "ed.save")))) -}}
+{{- end -}}
+
+{{- define "yself_link_row__del_sum" -}}{{- af_render "authfly_icon" (ui8kit_dict "Name" "trash" "Size" "sm") -}}{{index .VM.C.T "ed.delete"}}{{- end -}}
+
+{{- define "yself_link_row__del_form" -}}
+{{- af_render "authfly_hidden" (ui8kit_dict "Name" "csrf" "Value" .VM.CSRF) -}}
+{{- ui8kit_render "button" (ui8kit_dict "Type" "submit" "Class" (af_skin "button" "outline" "text-destructive inset-ring-destructive") "Attrs" (af_attrs "data-testid" "delete-link") "Children" (index .VM.C.T "ed.delete")) -}}
+{{- end -}}
+
+{{- define "yself_link_row__del_panel" -}}
+{{- ui8kit_render "text" (ui8kit_dict "Class" "text-sm" "Children" (index .VM.C.T "ed.deleteQ")) -}}
+{{- af_render "authfly_form" (ui8kit_dict "Action" (af_cat "/me/links/" .L.ID "/delete") "Children" (yself_render "yself_link_row__del_form" .)) -}}
+{{- end -}}
+
+{{- define "yself_link_row__del_disc" -}}
+{{- ui8kit_render "summary" (ui8kit_dict "Class" (af_skin "button" "outline" "list-none text-destructive inset-ring-destructive") "Children" (yself_render "yself_link_row__del_sum" .)) -}}
+{{- af_render "authfly_stack" (ui8kit_dict "Gap" "2" "Align" "start" "Class" "mt-4 rounded-md bg-muted p-4" "Children" (yself_render "yself_link_row__del_panel" .)) -}}
+{{- end -}}
+
+{{- define "yself_link_row__details_inner" -}}
+{{- af_render "authfly_form" (ui8kit_dict "Action" (af_cat "/me/links/" .L.ID) "Attrs" (af_attrs "data-testid" "edit-link-form") "Children" (yself_render "yself_link_row__edit_form" .)) -}}
+{{- ui8kit_render "disclosure" (ui8kit_dict "Class" "w-fit" "Children" (yself_render "yself_link_row__del_disc" .)) -}}
+{{- end -}}
+
+{{- define "yself_link_row__disc" -}}
+{{- ui8kit_render "summary" (ui8kit_dict "Class" "text-sm text-muted-foreground" "Children" .L.URL) -}}
+{{- af_render "authfly_stack" (ui8kit_dict "Gap" "4" "Class" "pt-4" "Children" (yself_render "yself_link_row__details_inner" .)) -}}
+{{- end -}}
+
+{{- define "yself_link_row__body" -}}
+{{- af_render "authfly_group" (ui8kit_dict "Gap" "2" "Align" "center" "Justify" "between" "Class" "w-full flex-wrap" "Children" (yself_render "yself_link_row__top" .)) -}}
+{{- ui8kit_render "disclosure" (ui8kit_dict "Open" (and (eq .VM.BadLink .L.ID) (ne .VM.BadLink 0)) "Class" "w-full" "Children" (yself_render "yself_link_row__disc" .)) -}}
+{{- end -}}
+
+{{- define "yself_link_row" -}}
+{{- ui8kit_render "box" (ui8kit_dict "Class" "grid w-full gap-4 rounded-lg border border-border p-4" "Attrs" (af_attrs "data-testid" "ed-link" "id" (af_cat "link-" .L.ID)) "Children" (yself_render "yself_link_row__body" .)) -}}
+{{- end -}}
+
+{{- define "yself_ed__pub_link" -}}{{.Public}}{{- af_render "authfly_icon" (ui8kit_dict "Name" "external-link" "Size" "sm") -}}{{- end -}}
+
+{{- define "yself_ed__pub_row" -}}
+{{- ui8kit_render "text" (ui8kit_dict "Tag" "span" "Class" (af_text "muted") "Children" (af_cat (index .C.T "ed.public") ":")) -}}
+{{- ui8kit_render "link" (ui8kit_dict "Href" (af_cat "/" .P.Handle) "Class" (af_skin "link" "text-sm") "Children" (yself_render "yself_ed__pub_link" .)) -}}
+{{- end -}}
+
+{{- define "yself_ed__header" -}}
+{{- af_render "authfly_title" (ui8kit_dict "Level" 1 "Id" "ed-title" "Title" (index .C.T "ed.title")) -}}
+{{- ui8kit_render "text" (ui8kit_dict "Class" (af_text "muted") "Children" (index .C.T "ed.lead")) -}}
+{{- af_render "authfly_group" (ui8kit_dict "Gap" "2" "Align" "center" "Class" "flex-wrap pt-2" "Attrs" (af_attrs "data-testid" "public-url") "Children" (yself_render "yself_ed__pub_row" .)) -}}
+{{- end -}}
+
+{{- define "yself_ed__save_btn" -}}{{- af_render "authfly_icon" (ui8kit_dict "Name" "save" "Size" "sm") -}}{{index .C.T "ed.save"}}{{- end -}}
+
+{{- define "yself_ed__profile_form" -}}
+{{- af_render "authfly_hidden" (ui8kit_dict "Name" "csrf" "Value" .CSRF) -}}
+{{- yself_render "yself_text_input" (ui8kit_dict "ID" "ed-handle" "Name" "handle" "Value" .FormHandle "Label" (index .C.T "ed.handle") "Hint" (index .C.T "ed.handleHint") "Err" (yself_err_for . "handle") "Autocomplete" "username" "Required" true "MaxLen" "30") -}}
+{{- yself_render "yself_text_input" (ui8kit_dict "ID" "ed-name" "Name" "name" "Value" .FormName "Label" (index .C.T "ed.name") "Hint" "" "Err" "" "Autocomplete" "name" "Required" false "MaxLen" "60") -}}
+{{- $bioHintId := af_iff (index .C.T "ed.bioHint") "ed-bio-hint" "" -}}
+{{- $bioCtl := ui8kit_render "textarea" (ui8kit_dict "ID" "ed-bio" "Name" "bio" "Value" .FormBio "Rows" "3" "Class" (af_skin "input" "h-auto py-2") "AriaDescribedBy" $bioHintId "Attrs" (af_attrs "maxlength" "160")) -}}
+{{- yself_render "yself_field_wrap" (ui8kit_dict "For" "ed-bio" "Label" (index .C.T "ed.bio") "Hint" (index .C.T "ed.bioHint") "Control" $bioCtl) -}}
+{{- yself_render "yself_choices" (ui8kit_dict "Legend" (index .C.T "ed.themeL") "Name" "theme" "Current" .P.Theme "Values" (yself_themes) "T" .C.T) -}}
+{{- yself_render "yself_choices" (ui8kit_dict "Legend" (index .C.T "ed.buttonsL") "Name" "buttons" "Current" .P.Buttons "Values" (yself_button_styles) "T" .C.T) -}}
+{{- yself_render "yself_choices" (ui8kit_dict "Legend" (index .C.T "ed.shapeL") "Name" "shape" "Current" .P.Shape "Values" (yself_shapes) "T" .C.T) -}}
+{{- ui8kit_render "box" (ui8kit_dict "Class" "flex" "Children" (ui8kit_render "button" (ui8kit_dict "Type" "submit" "Class" (af_skin "button" "default") "Attrs" (af_attrs "data-testid" "save-profile") "Children" (yself_render "yself_ed__save_btn" .)))) -}}
+{{- end -}}
+
+{{- define "yself_ed__upload_btn" -}}{{- af_render "authfly_icon" (ui8kit_dict "Name" "cloud-upload" "Size" "sm") -}}{{index .C.T "ed.upload"}}{{- end -}}
+
+{{- define "yself_ed__avatar_form" -}}
+{{- af_render "authfly_hidden" (ui8kit_dict "Name" "csrf" "Value" .CSRF) -}}
+{{- $avErr := yself_err_for . "avatar" -}}
+{{- $avErrId := af_iff $avErr "ed-avatar-error" "" -}}
+{{- $avInv := af_iff $avErr "true" "" -}}
+{{- $avCtl := ui8kit_render "input" (ui8kit_dict "Type" "file" "ID" "ed-avatar" "Name" "avatar" "Required" true "Class" (af_skin "input" "h-auto py-2") "AriaDescribedBy" $avErrId "AriaInvalid" $avInv "Attrs" (af_attrs "accept" "image/jpeg,image/png,image/gif,image/webp")) -}}
+{{- yself_render "yself_field_wrap" (ui8kit_dict "For" "ed-avatar" "Label" (index .C.T "ed.avatarFile") "Error" $avErr "Control" $avCtl) -}}
+{{- ui8kit_render "box" (ui8kit_dict "Class" "flex flex-wrap gap-2" "Children" (ui8kit_render "button" (ui8kit_dict "Type" "submit" "Class" (af_skin "button" "outline") "Attrs" (af_attrs "data-testid" "upload") "Children" (yself_render "yself_ed__upload_btn" .)))) -}}
+{{- end -}}
+
+{{- define "yself_ed__avatar_group" -}}
+{{- yself_render "yself_avatar_view" .P -}}
+{{- ui8kit_render "form" (ui8kit_dict "Action" "/me/avatar" "Method" "post" "Enctype" "multipart/form-data" "Class" "grid min-w-0 gap-4" "Attrs" (af_attrs "data-testid" "avatar-form") "Children" (yself_render "yself_ed__avatar_form" .)) -}}
+{{- end -}}
+
+{{- define "yself_ed__avatar_rm_form" -}}
+{{- af_render "authfly_hidden" (ui8kit_dict "Name" "csrf" "Value" .CSRF) -}}
+{{- ui8kit_render "button" (ui8kit_dict "Type" "submit" "Class" (af_skin "button" "outline" "text-destructive inset-ring-destructive") "Attrs" (af_attrs "data-testid" "remove-avatar") "Children" (index .C.T "ed.avatarRemove")) -}}
+{{- end -}}
+
+{{- define "yself_ed__avatar_rm_panel" -}}
+{{- ui8kit_render "text" (ui8kit_dict "Class" "text-sm" "Children" (index .C.T "ed.avatarRemoveQ")) -}}
+{{- af_render "authfly_form" (ui8kit_dict "Action" "/me/avatar/delete" "Children" (yself_render "yself_ed__avatar_rm_form" .)) -}}
+{{- end -}}
+
+{{- define "yself_ed__avatar_rm_disc" -}}
+{{- ui8kit_render "summary" (ui8kit_dict "Class" (af_skin "button" "ghost" "list-none text-destructive") "Children" (index .C.T "ed.avatarRemove")) -}}
+{{- af_render "authfly_stack" (ui8kit_dict "Gap" "2" "Align" "start" "Class" "mt-4 rounded-md bg-muted p-4" "Children" (yself_render "yself_ed__avatar_rm_panel" .)) -}}
+{{- end -}}
+
+{{- define "yself_ed__avatar_body" -}}
+{{- af_render "authfly_group" (ui8kit_dict "Gap" "4" "Align" "center" "Class" "flex-wrap" "Children" (yself_render "yself_ed__avatar_group" .)) -}}
+{{- if .P.Avatar -}}
+{{- ui8kit_render "disclosure" (ui8kit_dict "Class" "w-fit" "Children" (yself_render "yself_ed__avatar_rm_disc" .)) -}}
+{{- end -}}
+{{- end -}}
+
+{{- define "yself_ed__links_empty" -}}{{- af_render "authfly_icon" (ui8kit_dict "Name" "link" "Size" "sm") -}}{{index .C.T "ed.linksEmpty"}}{{- end -}}
+
+{{- define "yself_ed__links_list" -}}
+{{- $vm := . -}}
+{{- $n := len .Links -}}
+{{- range $i, $l := .Links -}}
+{{- yself_render "yself_link_row" (ui8kit_dict "VM" $vm "L" $l "I" $i "N" $n) -}}
+{{- end -}}
+{{- if eq $n 0 -}}
+{{- af_render "authfly_group" (ui8kit_dict "Gap" "2" "Align" "center" "Class" "rounded-md bg-muted p-4 text-sm text-muted-foreground" "Attrs" (af_attrs "data-testid" "empty") "Children" (yself_render "yself_ed__links_empty" .)) -}}
+{{- end -}}
+{{- end -}}
+
+{{- define "yself_ed__add_btn" -}}{{- af_render "authfly_icon" (ui8kit_dict "Name" "plus" "Size" "sm") -}}{{index .C.T "ed.add"}}{{- end -}}
+
+{{- define "yself_ed__add_form" -}}
+{{- af_render "authfly_hidden" (ui8kit_dict "Name" "csrf" "Value" .CSRF) -}}
+{{- $addErr := "" -}}{{- if and (eq .ErrField "link") (eq .BadLink 0) -}}{{- $addErr = .Err -}}{{- end -}}
+{{- yself_render "yself_link_fields" (ui8kit_dict "Prefix" "new" "T" .C.T "Title" .NewTitle "URL" .NewURL "Icon" .NewIcon "Enabled" true "Err" $addErr) -}}
+{{- ui8kit_render "box" (ui8kit_dict "Class" "flex" "Children" (ui8kit_render "button" (ui8kit_dict "Type" "submit" "Class" (af_skin "button" "default") "Attrs" (af_attrs "data-testid" "add-link") "Children" (yself_render "yself_ed__add_btn" .)))) -}}
+{{- end -}}
+
+{{- define "yself_ed__add_box" -}}
+{{- af_render "authfly_title" (ui8kit_dict "Level" 3 "Id" "add-link-title" "Title" (index .C.T "ed.addLink")) -}}
+{{- af_render "authfly_form" (ui8kit_dict "Action" "/me/links" "Attrs" (af_attrs "data-testid" "add-link-form") "Children" (yself_render "yself_ed__add_form" .)) -}}
+{{- end -}}
+
+{{- define "yself_ed__links_body" -}}
+{{- af_render "authfly_stack" (ui8kit_dict "Gap" "4" "Class" "w-full" "Children" (yself_render "yself_ed__links_list" .)) -}}
+{{- af_render "authfly_stack" (ui8kit_dict "Gap" "4" "Class" "w-full rounded-lg bg-muted p-4" "Attrs" (af_attrs "id" "add-link") "Children" (yself_render "yself_ed__add_box" .)) -}}
+{{- end -}}
+
+{{- define "yself_ed__left" -}}
+{{- yself_render "yself_section" (ui8kit_dict "ID" "profile" "Icon" "circle-user" "Title" (index .C.T "ed.profile") "Hint" "" "Body" (af_render "authfly_form" (ui8kit_dict "Action" "/me/profile" "Attrs" (af_attrs "data-testid" "profile-form") "Children" (yself_render "yself_ed__profile_form" .)))) -}}
+{{- yself_render "yself_section" (ui8kit_dict "ID" "avatar" "Icon" "image" "Title" (index .C.T "ed.avatar") "Hint" (index .C.T "ed.avatarHint") "Body" (yself_render "yself_ed__avatar_body" .)) -}}
+{{- yself_render "yself_section" (ui8kit_dict "ID" "links" "Icon" "link" "Title" (index .C.T "ed.links") "Hint" (index .C.T "ed.linksHint") "Body" (yself_render "yself_ed__links_body" .)) -}}
+{{- end -}}
+
+{{- define "yself_ed__preview_title" -}}
+{{- af_render "authfly_icon" (ui8kit_dict "Name" "eye" "Size" "md") -}}
+{{- af_render "authfly_title" (ui8kit_dict "Level" 2 "Id" "preview-title" "Title" (index .C.T "ed.preview")) -}}
+{{- end -}}
+
+{{- define "yself_ed__preview_head" -}}
+{{- af_render "authfly_group" (ui8kit_dict "Gap" "2" "Align" "center" "Children" (yself_render "yself_ed__preview_title" .)) -}}
+{{- ui8kit_render "text" (ui8kit_dict "Class" (af_text "muted") "Children" (index .C.T "ed.previewHint")) -}}
+{{- end -}}
+
+{{- define "yself_ed__preview" -}}
+{{- af_render "authfly_stack" (ui8kit_dict "Gap" "2" "Children" (yself_render "yself_ed__preview_head" .)) -}}
+{{- ui8kit_render "box" (ui8kit_dict "Class" "w-full overflow-hidden rounded-2xl border-4 border-border" "Attrs" (af_attrs "data-theme" (yself_preview_theme .P.Theme) "data-testid" "preview-frame") "Children" (ui8kit_render "box" (ui8kit_dict "Class" (af_cat "w-full px-4 py-12 " (yself_surface_cls .P.Theme)) "Children" (yself_render "yself_profile_view" (ui8kit_dict "T" .C.T "P" .P "Links" .Links "HeadingTag" "p"))))) -}}
+{{- end -}}
+
+{{- define "yself_ed__cols" -}}
+{{- af_render "authfly_stack" (ui8kit_dict "Gap" "8" "Class" "min-w-0" "Children" (yself_render "yself_ed__left" .)) -}}
+{{- ui8kit_render "box" (ui8kit_dict "Tag" "aside" "Class" "min-w-0 lg:sticky lg:top-8" "Attrs" (af_attrs "aria-labelledby" "preview-title" "data-testid" "preview") "Children" (af_render "authfly_stack" (ui8kit_dict "Gap" "4" "Children" (yself_render "yself_ed__preview" .)))) -}}
+{{- end -}}
+
+{{- define "yself_ed__main" -}}
+{{- af_render "authfly_stack" (ui8kit_dict "Gap" "2" "Children" (yself_render "yself_ed__header" .)) -}}
+{{- if .Flash -}}{{- af_render "authfly_alert" (ui8kit_dict "Tone" "success" "Icon" "circle-check" "TestId" "authfly-info" "Message" .Flash) -}}{{- end -}}
+{{- if .Err -}}{{- af_render "authfly_alert" (ui8kit_dict "Tone" "destructive" "Icon" "circle-alert" "Id" "ed-error" "TestId" "authfly-error" "Message" .Err) -}}{{- end -}}
+{{- ui8kit_render "box" (ui8kit_dict "Class" "grid w-full items-start gap-8 lg:grid-cols-2" "Children" (yself_render "yself_ed__cols" .)) -}}
+{{- end -}}
+
+{{- define "yself_editor" -}}
+{{- yself_render "yself_shell" (ui8kit_dict "C" .C "Body" (ui8kit_render "box" (ui8kit_dict "Class" "mx-auto w-full max-w-6xl px-4 py-8" "Children" (af_render "authfly_stack" (ui8kit_dict "Gap" "8" "Children" (yself_render "yself_ed__main" .)))))) -}}
+{{- end -}}

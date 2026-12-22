@@ -8,7 +8,7 @@ One place per artifact. Edit only the **source**; everything else is generated, 
 |---|---|---|---|
 | CLI, hosted pages, `authfly` npm, GitHub Release, `channel.json` | `authfly/cli` | npm `authfly`, `@authfly/cli-*` | `tools/release*.sh` (owner only) |
 | Authfly Console | `authfly/stalwart` | Console binary in the CLI release | built by `cli/tools/release.sh` from the pinned commit |
-| Widgets, 9 runtimes (React, Vue 3, Svelte 5, Solid, Web Components, templ, Twig, Latte, Jinja2) | `authfly/authkit` `packages/ui/*` | `authfly/twig`, `authfly/latte` (Composer mirrors) | `authkit/.github/workflows/mirror.yml` (= `tools/split.sh`) |
+| Widgets, 9 runtimes (React, Vue 3, Svelte 5, Solid, Web Components, htmltemplate, Twig, Latte, Jinja2) | `authfly/authkit` `packages/ui/*` | `authfly/twig`, `authfly/latte` (Composer mirrors) | `authkit/.github/workflows/mirror.yml` (= `tools/split.sh`) |
 | Authfly code generation (shared skin/types/icons, widget specs → 9 targets, brand registry manifests) | `authfly/codegen` | generated files committed in `authkit` (checked by `tools/codegen.sh all --check`) | — |
 | Authfly brand registry (built) | `authfly/authkit` `packages/registry` via `authfly/codegen` | `ui8kit/site` `r/authfly/<rt>/` → https://registry.buildy.tw/authfly/<rt>/index.json | `tools/codegen.sh publish <site>` (manual, owner-approved) |
 | Contract `@authfly/core`, providers, server SDKs | `authfly/authfly` | npm `@authfly/*`, `authfly/sdk-php` (Composer mirror) | `authfly/.github/workflows/mirror.yml` (= `tools/split.sh`) |
@@ -21,7 +21,7 @@ CI job `mirror-drift` (authkit, authfly) fails when a mirror tree differs from i
 ## Pins (`deps.lock`)
 
 - `cli/deps.lock`: authkit, authfly (build + tests), stalwart (release only: the Console build).
-- `stalwart/deps.lock`: cli (Go JMAP client `server/core`), authkit (templ widgets).
+- `stalwart/deps.lock`: cli (Go JMAP client `server/core`), authkit (html/template widgets).
 - `authkit/deps.lock`: codegen (the generators; widget specs live there, generated code is committed in authkit).
 - **Rule:** `cli` and `stalwart` pin **the same authkit commit**. Every pin must be a commit on the dependency's `main`.
   Checked by `tools/deps.sh --check` in CI (stalwart compares its authkit pin with cli's `deps.lock`).
@@ -41,7 +41,7 @@ CI job `mirror-drift` (authkit, authfly) fails when a mirror tree differs from i
   `@authfly/node`, `authfly/sdk-php` (tag `vX.Y.Z` in the mirror = the npm version).
 - **Product line** `0.x` (semver while 0.x: visual/behaviour breaks = minor): `authfly` CLI/npm, GitHub Release, and the
   widget mirrors `authfly/twig` / `authfly/latte` tagged with **the same `v0.x.y` as the CLI release that ships them**.
-  authkit itself is tagged per runtime only when a runtime is published as its own Go module (`packages/ui/templ/vX.Y.Z`).
+  authkit itself is tagged per runtime only when a runtime is published as its own Go module (`packages/ui/htmltemplate/vX.Y.Z`).
 - Docker images (if any) use the CLI version tag; never `latest` alone.
 - License: Apache-2.0, © Authfly, in every repo and every package manifest.
 

@@ -1,0 +1,123 @@
+{{- define "web_document" -}}
+<!DOCTYPE html>
+<html lang="{{.Locale}}">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>{{.Title}}</title>
+<link rel="stylesheet" href="/assets/app.css"/>
+<script src="/assets/theme.js"></script>
+</head>
+<body class="bg-background text-foreground">{{.Body}}</body>
+</html>
+{{- end -}}
+
+{{- define "web_lang_switch__body" -}}
+{{- if ne .Locale "en" -}}
+{{- ui8kit_render "link" (ui8kit_dict "Href" (af_cat "/auth/lang?set=en&next=" .Path) "Class" (af_skin "link" "text-sm") "Children" "EN") -}}
+{{- else -}}
+{{- ui8kit_render "text" (ui8kit_dict "Tag" "span" "Class" "text-sm font-semibold" "Children" "EN") -}}
+{{- end -}}
+{{- if ne .Locale "ru" -}}
+{{- ui8kit_render "link" (ui8kit_dict "Href" (af_cat "/auth/lang?set=ru&next=" .Path) "Class" (af_skin "link" "text-sm") "Children" "RU") -}}
+{{- else -}}
+{{- ui8kit_render "text" (ui8kit_dict "Tag" "span" "Class" "text-sm font-semibold" "Children" "RU") -}}
+{{- end -}}
+{{- end -}}
+
+{{- define "web_lang_switch" -}}
+{{- af_render "authfly_group" (ui8kit_dict "Gap" "2" "Align" "center" "Children" (web_render "web_lang_switch__body" .)) -}}
+{{- end -}}
+
+{{- define "web_theme_toggle__body" -}}
+{{- ui8kit_render "text" (ui8kit_dict "Tag" "span" "Class" "dark:hidden" "Children" (af_render "authfly_icon" (ui8kit_dict "Name" "moon" "Size" "md"))) -}}
+{{- ui8kit_render "text" (ui8kit_dict "Tag" "span" "Class" "hidden dark:inline" "Children" (af_render "authfly_icon" (ui8kit_dict "Name" "sun" "Size" "md"))) -}}
+{{- end -}}
+
+{{- define "web_theme_toggle" -}}
+{{- ui8kit_render "button" (ui8kit_dict "Type" "button" "Class" (af_skin "button" "ghost" "w-10 px-0") "AriaLabel" "Dark mode" "AriaPressed" "false" "Attrs" (af_attrs "data-ui8kit" "theme-toggle" "data-testid" "theme-toggle") "Children" (web_render "web_theme_toggle__body" .)) -}}
+{{- end -}}
+
+{{- define "web_brand" -}}
+{{- af_render "authfly_icon" (ui8kit_dict "Name" "shield-check" "Size" "md") -}}
+{{- ui8kit_render "text" (ui8kit_dict "Tag" "span" "Children" .Product) -}}
+{{- end -}}
+
+{{- define "web_header_right" -}}
+{{- web_render "web_lang_switch" . -}}
+{{- web_render "web_theme_toggle" . -}}
+{{- end -}}
+
+{{- define "web_page__header_inner" -}}
+{{- ui8kit_render "link" (ui8kit_dict "Href" "/" "Class" "flex items-center gap-2 font-semibold" "Children" (web_render "web_brand" .)) -}}
+{{- af_render "authfly_group" (ui8kit_dict "Gap" "4" "Align" "center" "Children" (web_render "web_header_right" .)) -}}
+{{- end -}}
+
+{{- define "web_page__body" -}}
+{{- $skip := "Skip to content" -}}{{- if eq .Locale "ru" -}}{{- $skip = "К содержимому" -}}{{- end -}}
+{{- ui8kit_render "link" (ui8kit_dict "Href" "#main" "Class" "sr-only focus:not-sr-only" "Children" $skip) -}}
+{{- ui8kit_render "box" (ui8kit_dict "Tag" "header" "Class" "w-full bg-card shadow-sm" "Children" (ui8kit_render "box" (ui8kit_dict "Class" "mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-4" "Children" (web_render "web_page__header_inner" .)))) -}}
+{{- ui8kit_render "box" (ui8kit_dict "Tag" "main" "Class" "w-full px-4 py-8 sm:py-16" "Attrs" (af_attrs "id" "main") "Children" .Body) -}}
+{{- end -}}
+
+{{- define "web_page" -}}
+{{- web_render "web_document" (ui8kit_dict "Title" (af_cat .Title " - " .Product) "Locale" .Locale "Body" (web_render "web_page__body" .)) -}}
+{{- end -}}
+
+{{- define "web_nav_item__inner" -}}
+{{- af_render "authfly_icon" (ui8kit_dict "Name" .Icon "Size" "sm") -}}
+{{- ui8kit_render "text" (ui8kit_dict "Tag" "span" "Children" .Label) -}}
+{{- end -}}
+
+{{- define "web_nav_item" -}}
+{{- if eq .Current .Href -}}
+{{- ui8kit_render "link" (ui8kit_dict "Href" .Href "Class" "flex h-10 items-center gap-2 rounded-md bg-accent px-4 text-sm font-medium text-accent-foreground" "AriaCurrent" "page" "Attrs" (af_attrs "data-testid" "nav-active") "Children" (web_render "web_nav_item__inner" .)) -}}
+{{- else -}}
+{{- ui8kit_render "link" (ui8kit_dict "Href" .Href "Class" "flex h-10 items-center gap-2 rounded-md px-4 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground" "Children" (web_render "web_nav_item__inner" .)) -}}
+{{- end -}}
+{{- end -}}
+
+{{- define "web_portal__header_inner" -}}
+{{- ui8kit_render "link" (ui8kit_dict "Href" "/account" "Class" "flex items-center gap-2 font-semibold" "Children" (web_render "web_brand" .)) -}}
+{{- af_render "authfly_group" (ui8kit_dict "Gap" "4" "Align" "center" "Children" (web_render "web_header_right" .)) -}}
+{{- end -}}
+
+{{- define "web_portal__user_text" -}}
+{{- ui8kit_render "text" (ui8kit_dict "Class" "truncate text-sm font-semibold" "Children" .UserName) -}}
+{{- ui8kit_render "text" (ui8kit_dict "Class" "truncate text-xs text-muted-foreground" "Children" .UserEmail) -}}
+{{- end -}}
+
+{{- define "web_portal__user" -}}
+{{- af_render "authfly_icon_badge" (ui8kit_dict "Icon" "circle-user") -}}
+{{- af_render "authfly_stack" (ui8kit_dict "Gap" "0" "Align" "start" "Class" "min-w-0" "Children" (web_render "web_portal__user_text" .)) -}}
+{{- end -}}
+
+{{- define "web_portal__nav_items" -}}
+{{- web_render "web_nav_item" (ui8kit_dict "Href" "/account" "Icon" "house" "Label" .Home "Current" .Nav) -}}
+{{- web_render "web_nav_item" (ui8kit_dict "Href" "/account/personal" "Icon" "id-card" "Label" .Personal "Current" .Nav) -}}
+{{- web_render "web_nav_item" (ui8kit_dict "Href" "/account/security" "Icon" "lock-keyhole" "Label" .Security "Current" .Nav) -}}
+{{- web_render "web_nav_item" (ui8kit_dict "Href" "/account/apps" "Icon" "layout-grid" "Label" .Apps "Current" .Nav) -}}
+{{- web_render "web_nav_item" (ui8kit_dict "Href" "/account/privacy" "Icon" "shield" "Label" .Privacy "Current" .Nav) -}}
+{{- web_render "web_nav_item" (ui8kit_dict "Href" "/auth/sign-out" "Icon" "log-out" "Label" .Signout "Current" "") -}}
+{{- end -}}
+
+{{- define "web_portal__aside_inner" -}}
+{{- af_render "authfly_group" (ui8kit_dict "Gap" "2" "Align" "center" "Class" "min-w-0 px-4" "Attrs" (af_attrs "data-testid" "portal-user") "Children" (web_render "web_portal__user" .)) -}}
+{{- ui8kit_render "box" (ui8kit_dict "Tag" "nav" "Class" "w-full" "Attrs" (af_attrs "aria-label" .NavLabel) "Children" (ui8kit_render "box" (ui8kit_dict "Class" "flex flex-wrap gap-2 md:flex-col md:flex-nowrap" "Children" (web_render "web_portal__nav_items" .)))) -}}
+{{- end -}}
+
+{{- define "web_portal__grid" -}}
+{{- ui8kit_render "box" (ui8kit_dict "Tag" "aside" "Class" "w-full shrink-0 md:w-fit" "Children" (af_render "authfly_stack" (ui8kit_dict "Gap" "4" "Class" "md:sticky md:top-8" "Children" (web_render "web_portal__aside_inner" .)))) -}}
+{{- ui8kit_render "box" (ui8kit_dict "Tag" "main" "Class" "w-full min-w-0" "Attrs" (af_attrs "id" "main" "tabindex" "-1") "Children" .Body) -}}
+{{- end -}}
+
+{{- define "web_portal__body" -}}
+{{- $skip := "Skip to content" -}}{{- if eq .Locale "ru" -}}{{- $skip = "К содержимому" -}}{{- end -}}
+{{- ui8kit_render "link" (ui8kit_dict "Href" "#main" "Class" "sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:rounded-md focus:bg-background focus:px-4 focus:py-2" "Children" $skip) -}}
+{{- ui8kit_render "box" (ui8kit_dict "Tag" "header" "Class" "w-full bg-card shadow-sm" "Children" (ui8kit_render "box" (ui8kit_dict "Class" "mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-4" "Children" (web_render "web_portal__header_inner" .)))) -}}
+{{- ui8kit_render "box" (ui8kit_dict "Class" "mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-8 md:flex-row" "Children" (web_render "web_portal__grid" .)) -}}
+{{- end -}}
+
+{{- define "web_portal_shell" -}}
+{{- web_render "web_document" (ui8kit_dict "Title" (af_cat .Title " - " .Product) "Locale" .Locale "Body" (web_render "web_portal__body" .)) -}}
+{{- end -}}

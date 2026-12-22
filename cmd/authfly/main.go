@@ -1,4 +1,4 @@
-// Command authfly runs the Authfly server: hosted sign-in pages (templ), the OIDC handoff and the JSON API, on Stalwart.
+// Command authfly runs the Authfly server: hosted sign-in pages (html/template), the OIDC handoff and the JSON API, on Stalwart.
 package main
 
 import (

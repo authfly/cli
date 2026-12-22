@@ -7,8 +7,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/a-h/templ"
-	blocks "github.com/authfly/authkit/packages/ui/templ/authfly"
+	"html/template"
+	blocks "github.com/authfly/authkit/packages/ui/htmltemplate/authfly"
 	"github.com/authfly/cli/server/core"
 )
 
@@ -69,12 +69,12 @@ func (s *Server) takeMFA(r *http.Request) (mfaPending, bool) {
 	return p, true
 }
 
-func (s *Server) renderPortal(w http.ResponseWriter, r *http.Request, status int, title, nav string, c templ.Component) {
+func (s *Server) renderPortal(w http.ResponseWriter, r *http.Request, status int, title, nav string, body template.HTML) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")
 	w.WriteHeader(status)
 	loc := s.lang(r)
-	_ = PortalShell(
+	out, err := PortalShell(
 		s.Svc.Cfg.ProductName, title, loc, r.URL.Path, nav,
 		s.textLang(loc, "nav", "home"),
 		s.textLang(loc, "nav", "personal"),
@@ -83,7 +83,11 @@ func (s *Server) renderPortal(w http.ResponseWriter, r *http.Request, status int
 		s.textLang(loc, "nav", "privacy"),
 		s.textLang(loc, "nav", "signout"),
 		portalName(s.user(r)), portalEmail(s.user(r)), s.textLang(loc, "nav", "title"),
-	).Render(templ.WithChildren(r.Context(), c), w)
+		body,
+	)
+	if err == nil {
+		_, _ = w.Write([]byte(out))
+	}
 }
 
 func (s *Server) requireUser(w http.ResponseWriter, r *http.Request) *core.User {
@@ -473,12 +477,12 @@ func (s *Server) showConsent(w http.ResponseWriter, r *http.Request, or *oauthRe
 		label := map[string]string{"openid": "Your account identifier", "email": "Your email address", "profile": "Your name", "offline_access": "Access while you are away"}[sc]
 		scopes = append(scopes, map[string]any{"id": sc, "title": nonEmpty(label, sc), "text": sc, "icon": "check"})
 	}
-	s.render(w, r, 200, s.text(r, "consent", "title"), blocks.AuthflyConsent(blocks.AuthflyConsentProps{
+	s.render(w, r, 200, s.text(r, "consent", "title"), mustHTML(blocks.AuthflyConsent(blocks.AuthflyConsentProps{
 		Id: "authfly", Title: s.text(r, "consent", "title"),
 		Text:   s.Clients[or.ClientID].Name + " wants to sign you in with your mail account.",
 		Action: "/oauth/consent", Csrf: s.csrf(w, r),
 		Client: s.Clients[or.ClientID].Name, Account: account, Scopes: scopes, Labels: s.lab(r, "consent"),
-	}))
+	})))
 }
 
 const cookieFlash = "authfly_flash"

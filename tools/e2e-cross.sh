@@ -5,7 +5,7 @@
 # Steps:
 #   1. tools/deps.sh; release $XREPO_VERSION (default 0.4.1) from this checkout + .deps/stalwart (Console)
 #   2. authfly init -y (provider stalwart) + deploy + doctor (0 FAIL)
-#   3. /api/v1/capabilities → @authfly/core widgetProps; the hosted sign-in page renders authkit's templ block
+#   3. /api/v1/capabilities → @authfly/core widgetProps; the hosted sign-in page renders authkit's html/template block
 #      (data-testid=authfly-sign-in) and the React demo bundle is built from authkit's React blocks
 #   4. @authfly/contract-tests with @authfly/provider-stalwart against the deploy: sign-up, verify, magic link
 #      (sent, read from the Stalwart mailbox over JMAP, verified, single use), reset, session, export, delete
@@ -37,7 +37,7 @@ import { widgetProps } from '@authfly/core';
 const p = widgetProps($caps);
 if (p.signIn.method !== 'password' || !p.signIn.magicLink) throw new Error('widgetProps ' + JSON.stringify(p));
 console.log('widgetProps.signIn', JSON.stringify(p.signIn));")
-curl -sf localhost:4000/auth/sign-in | grep -q 'data-testid="authfly-sign-in"' && echo "hosted sign-in renders the authkit templ block @ $(awk '$1=="authkit"{print substr($3,1,7)}' deps.lock)"
+curl -sf localhost:4000/auth/sign-in | grep -q 'data-testid="authfly-sign-in"' && echo "hosted sign-in renders the authkit html/template block @ $(awk '$1=="authkit"{print substr($3,1,7)}' deps.lock)"
 (bun install >/dev/null 2>&1 && cd apps/demo-react && bunx vite build >/dev/null && grep -l "authfly-account" dist/assets/*.js >/dev/null) && echo "React demo bundle built from authkit React blocks"
 step "4. contract suite: @authfly/provider-stalwart against the deploy (incl. magic link)"
 sec() { sudo -n cat "$dir/.authfly/secrets/$1"; }

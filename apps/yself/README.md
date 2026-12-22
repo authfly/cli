@@ -5,11 +5,11 @@ The YSELF app: the welcome page (`/`), public link pages (`/<handle>`, Taplink/L
 (`server/rp`), `sub` = the Stalwart account id.
 
 Why here (authfly/cli, not a new repo): it reuses `server/rp` (OIDC client, back-channel logout), `server/rpui`
-(shared templ chrome), AuthFly's reserved names (`core.DefaultReservedNames` + `AUTHFLY_RESERVED_NAMES_FILE`) and the
-pinned authkit UI8Kit 3 templ primitives; one module, one CI, one deploy pipeline. `examples/rp` stays the minimal
+(shared html/template chrome), AuthFly's reserved names (`core.DefaultReservedNames` + `AUTHFLY_RESERVED_NAMES_FILE`) and the
+authkit UI8Kit 3 html/template primitives; one module, one CI, one deploy pipeline. `examples/rp` stays the minimal
 reference RP (test.yself.link).
 
-- UI: templ + UI8Kit 3 primitives (`box`, `text`, `button`, `link`, `input`, `textarea`, `select`, `radio`,
+- UI: html/template + UI8Kit 3 primitives (`box`, `text`, `button`, `link`, `input`, `textarea`, `select`, `radio`,
   `checkbox`, `image`, `disclosure`, `form`) and the Authfly layer (Card, Stack, Group, Field, Alert, Badge, Title).
   Tokens only, 8px layout step, `npx ui8px lint` = 0. Public pages need no JavaScript (CSP without script-src).
 - Handle: `[a-z0-9-]`, 3–30, no leading/trailing/double hyphen; not an app route; not an AuthFly reserved name

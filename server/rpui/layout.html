@@ -1,0 +1,77 @@
+{{- define "rpui_document" -}}
+<!DOCTYPE html>
+<html lang="{{.Meta.Lang}}"{{rpui_class_attr .Meta.HTMLClass}}>
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>{{.Meta.Title}}</title>
+{{- if .Meta.Description}}
+<meta name="description" content="{{.Meta.Description}}"/>
+<meta property="og:description" content="{{.Meta.Description}}"/>
+{{- end}}
+<meta property="og:title" content="{{.Meta.Title}}"/>
+<meta property="og:type" content="profile"/>
+{{- if .Meta.URL}}
+<meta property="og:url" content="{{.Meta.URL}}"/>
+<link rel="canonical" href="{{.Meta.URL}}"/>
+{{- end}}
+{{- if .Meta.Image}}
+<meta property="og:image" content="{{.Meta.Image}}"/>
+<meta name="twitter:card" content="summary"/>
+{{- end}}
+{{- if .Meta.Robots}}
+<meta name="robots" content="{{.Meta.Robots}}"/>
+{{- end}}
+<link rel="stylesheet" href="/assets/app.css?v={{rpui_version}}"/>
+{{- if not .Meta.NoThemeScript}}
+<script src="/assets/theme.js?v={{rpui_version}}"></script>
+{{- end}}
+</head>
+<body{{rpui_body_class_attr .Meta.BodyClass}}>{{.Body}}</body>
+</html>
+{{- end -}}
+
+{{- define "rpui_lang_switch__body" -}}
+{{- $locale := .Locale -}}
+{{- $path := .Path -}}
+{{- range $l := rpui_langs -}}
+{{- if ne $locale $l -}}
+{{- ui8kit_render "link" (ui8kit_dict "Href" (af_cat $path "?lang=" $l) "Class" (af_skin "link" "text-sm") "Attrs" (af_attrs "hreflang" $l) "Children" (rpui_upper $l)) -}}
+{{- else -}}
+{{- ui8kit_render "text" (ui8kit_dict "Tag" "span" "Class" "text-sm font-semibold" "Children" (rpui_upper $l)) -}}
+{{- end -}}
+{{- end -}}
+{{- end -}}
+
+{{- define "rpui_lang_switch" -}}
+{{- af_render "authfly_group" (ui8kit_dict "Gap" "2" "Align" "center" "Attrs" (af_attrs "data-testid" "lang") "Children" (rpui_render "rpui_lang_switch__body" .)) -}}
+{{- end -}}
+
+{{- define "rpui_theme_toggle__body" -}}
+{{- ui8kit_render "text" (ui8kit_dict "Tag" "span" "Class" "dark:hidden" "Children" (af_render "authfly_icon" (ui8kit_dict "Name" "moon" "Size" "md"))) -}}
+{{- ui8kit_render "text" (ui8kit_dict "Tag" "span" "Class" "hidden dark:inline" "Children" (af_render "authfly_icon" (ui8kit_dict "Name" "sun" "Size" "md"))) -}}
+{{- end -}}
+
+{{- define "rpui_theme_toggle" -}}
+{{- ui8kit_render "button" (ui8kit_dict "Type" "button" "Class" (af_skin "button" "ghost" "w-10 px-0") "AriaLabel" .Label "AriaPressed" "false" "Attrs" (af_attrs "data-ui8kit" "theme-toggle" "data-testid" "theme-toggle") "Children" (rpui_render "rpui_theme_toggle__body" .)) -}}
+{{- end -}}
+
+{{- define "rpui_header__brand" -}}
+{{- af_render "authfly_icon" (ui8kit_dict "Name" .BrandIcon "Size" "md") -}}
+{{- ui8kit_render "text" (ui8kit_dict "Tag" "span" "Children" .Brand) -}}
+{{- end -}}
+
+{{- define "rpui_header__right" -}}
+{{- rpui_render "rpui_lang_switch" (ui8kit_dict "Locale" .Locale "Path" .Path) -}}
+{{- rpui_render "rpui_theme_toggle" (ui8kit_dict "Label" .ThemeLabel) -}}
+{{- if .Actions -}}{{.Actions}}{{- end -}}
+{{- end -}}
+
+{{- define "rpui_header__inner" -}}
+{{- ui8kit_render "link" (ui8kit_dict "Href" .BrandHref "Class" "flex items-center gap-2 font-semibold" "Attrs" (af_attrs "data-testid" "brand") "Children" (rpui_render "rpui_header__brand" .)) -}}
+{{- af_render "authfly_group" (ui8kit_dict "Gap" "2" "Align" "center" "Children" (rpui_render "rpui_header__right" .)) -}}
+{{- end -}}
+
+{{- define "rpui_header" -}}
+{{- ui8kit_render "box" (ui8kit_dict "Tag" "header" "Class" "w-full bg-card shadow-sm" "Children" (ui8kit_render "box" (ui8kit_dict "Class" "mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-4" "Children" (rpui_render "rpui_header__inner" .)))) -}}
+{{- end -}}

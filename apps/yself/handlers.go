@@ -13,7 +13,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/a-h/templ"
+	"html/template"
 	"github.com/authfly/cli/server/rp"
 	"github.com/authfly/cli/server/rpui"
 )
@@ -39,7 +39,7 @@ func setLang(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-func (a *app) page(w http.ResponseWriter, r *http.Request, status int, csp string, c templ.Component) {
+func (a *app) page(w http.ResponseWriter, r *http.Request, status int, csp string, html template.HTML, err error) {
 	rpui.Secure(w, csp)
 	setLang(w, r)
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
@@ -47,9 +47,11 @@ func (a *app) page(w http.ResponseWriter, r *http.Request, status int, csp strin
 		w.Header().Set("Cache-Control", "no-store")
 	}
 	w.WriteHeader(status)
-	if err := c.Render(r.Context(), w); err != nil {
+	if err != nil {
 		log.Printf("render: %v", err)
+		return
 	}
+	_, _ = w.Write([]byte(html))
 }
 
 func (a *app) home(w http.ResponseWriter, r *http.Request) {
@@ -59,17 +61,20 @@ func (a *app) home(w http.ResponseWriter, r *http.Request) {
 	if s != nil {
 		p, _ = a.st.BySub(s.Sub)
 	}
-	a.page(w, r, 200, cspApp, Landing(a.chrome(r, l, t, s, p, "/"), t, p, a.accounts))
+	html, err := Landing(a.chrome(r, l, t, s, p, "/"), t, p, a.accounts)
+	a.page(w, r, 200, cspApp, html, err)
 }
 
 func (a *app) loginFailed(w http.ResponseWriter, r *http.Request, msg string) {
 	l, t := tr(r)
-	a.page(w, r, http.StatusBadRequest, cspApp, LoginFailed(a.chrome(r, l, t, nil, nil, "/"), t, msg))
+	html, err := LoginFailed(a.chrome(r, l, t, nil, nil, "/"), t, msg)
+	a.page(w, r, http.StatusBadRequest, cspApp, html, err)
 }
 
 func (a *app) notFound(w http.ResponseWriter, r *http.Request) {
 	l, t := tr(r)
-	a.page(w, r, http.StatusNotFound, cspApp, NotFound(a.chrome(r, l, t, a.c.Current(r), nil, r.URL.Path), t))
+	html, err := NotFound(a.chrome(r, l, t, a.c.Current(r), nil, r.URL.Path), t)
+	a.page(w, r, http.StatusNotFound, cspApp, html, err)
 }
 
 // Chrome is what the app shell needs: language, path, the signed-in user and their handle.
@@ -119,7 +124,8 @@ func (a *app) publicPage(w http.ResponseWriter, r *http.Request) {
 		m.Image = a.public + "/avatars/" + p.Avatar
 	}
 	w.Header().Set("Cache-Control", "public, max-age=60")
-	a.page(w, r, 200, cspPublic, PublicPage(m, t, p, links))
+	html, err := PublicPage(m, t, p, links)
+	a.page(w, r, 200, cspPublic, html, err)
 }
 
 func (a *app) avatar(w http.ResponseWriter, r *http.Request) {
@@ -199,7 +205,8 @@ func (a *app) editor(w http.ResponseWriter, r *http.Request) {
 		}
 		http.SetCookie(w, &http.Cookie{Name: flashName, Value: "", Path: "/", MaxAge: -1, HttpOnly: true, Secure: true, SameSite: http.SameSiteLaxMode})
 	}
-	a.page(w, r, 200, cspApp, Editor(vm))
+	html, err := Editor(vm)
+	a.page(w, r, 200, cspApp, html, err)
 }
 
 func (a *app) vm(w http.ResponseWriter, r *http.Request, s *rp.Session) (*EditorVM, bool) {
@@ -248,7 +255,8 @@ func (a *app) fail(w http.ResponseWriter, r *http.Request, s *rp.Session, status
 	for _, f := range tweak {
 		f(vm)
 	}
-	a.page(w, r, status, cspApp, Editor(vm))
+	html, err := Editor(vm)
+	a.page(w, r, status, cspApp, html, err)
 }
 
 func (a *app) done(w http.ResponseWriter, r *http.Request, flash, anchor string) {

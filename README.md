@@ -20,7 +20,7 @@ pins, release order), `docs/changelog.md`.
 | Repo | Role | How this repo uses it |
 |---|---|---|
 | **authfly/cli** (this) | server, CLI, deploy, policy packs, user docs, deploy e2e | — |
-| authfly/authkit | widgets for 9 runtimes (UI8Kit 3) + docs site | pinned in `deps.lock` → `.deps/authkit`. The hosted pages render its templ blocks; the React demo imports its React blocks |
+| authfly/authkit | widgets for 9 runtimes (UI8Kit 3) + docs site | pinned in `deps.lock` → `.deps/authkit`. The hosted pages render its html/template blocks; the React demo imports its React blocks |
 | authfly/authfly | `@authfly/core` contract, providers, server SDKs, contract tests | pinned → `.deps/authfly`. The demo uses `@authfly/node`; the e2e drives the Python/PHP SDKs. `provider: stalwart` = `@authfly/provider-stalwart` |
 | authfly/stalwart | internal: Stalwart dev stack, JMAP audit, Console, compat e2e | imports this repo's `server/core` (owner of the Go JMAP client). The release ships its Console binary |
 | authfly/codegen | generators for the widgets and the UI middle layer (9 targets) | indirect: pinned by authkit, whose generated files this repo consumes |
@@ -45,4 +45,4 @@ Apache-2.0, © Authfly
 
 ## UI (UI8Kit 3)
 
-`server/web` renders with UI8Kit 3 templ primitives and Authfly widgets from `github.com/authfly/authkit/packages/ui/templ` (pinned in `deps.lock`, `go.mod` replace → `./.deps/authkit/packages/ui/templ`). `apps/demo-react` uses `@authfly/react` primitives (`src/ui/*`) and widgets (`src/authfly`). After `.templ` edits: `templ generate`, rebuild `server/web/assets/app.css`, `go vet ./... && go test ./...`.
+`server/web` renders with UI8Kit 3 html/template primitives and Authfly widgets from `github.com/authfly/authkit/packages/ui/htmltemplate` (direct Go module dependency, CSS sources pinned in `deps.lock`). `apps/demo-react` uses `@authfly/react` primitives (`src/ui/*`) and widgets (`src/authfly`). After template edits: rebuild `server/web/assets/app.css` (`bun run css`), `go vet ./... && go test ./...`.

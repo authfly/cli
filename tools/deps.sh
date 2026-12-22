@@ -6,7 +6,7 @@
 #   DEPS_SKIP="name ..."        skip pins (e.g. the private stalwart in public CI)
 # Source: $AUTHFLY_DEPS_SRC/authfly-<name> when that checkout exists (default: the parent directory, i.e. sibling
 # checkouts), else the GitHub URL in deps.lock. Exact commit pins: nothing floats.
-#   authkit: widgets (9 runtimes) — the hosted pages render its templ blocks, the React demo imports its React blocks
+#   authkit: widgets (10 runtimes) — the hosted pages render its html/template blocks, the React demo imports its React blocks
 #   stalwart: (release only) the Authfly Console, built by tools/release.sh against THIS checkout's server/core
 #   authfly: @authfly/core contract, providers, server SDKs (the demo uses @authfly/node, the e2e the PHP/Python SDKs)
 set -euo pipefail
@@ -52,7 +52,4 @@ grep -vE '^\s*(#|$)' "$lock" | while read -r name url commit _; do
   git clone -q --no-checkout "$src" "$dir"
   git -C "$dir" -c advice.detachedHead=false checkout -q "$commit"
   echo "deps: $name @ ${commit:0:7} from $src"
-  if [ "$name" = authkit ]; then  # the templ blocks are generated (*_templ.go is not committed)
-    (cd "$dir" && go run github.com/a-h/templ/cmd/templ@v0.3.1070 generate -path packages/ui/templ >/dev/null 2>&1)
-  fi
 done

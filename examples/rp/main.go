@@ -1,6 +1,6 @@
 // Command rp is the reference OpenID Connect relying party for an Authfly issuer (server/rp: Authorization Code +
 // PKCE S256 + state + nonce, confidential client, server-side session, RP-initiated logout, Back-Channel Logout 1.0)
-// with a UI8Kit 3 templ page. It runs test.yself.link (web/site, behind Caddy).
+// with a UI8Kit 3 html/template page. It runs test.yself.link (web/site, behind Caddy).
 //
 //	RP_ISSUER=https://accounts.yself.link RP_PUBLIC_URL=https://test.yself.link RP_CLIENT_ID=test-yself-link \
 //	RP_CLIENT_SECRET_FILE=/etc/rp-test/client-secret RP_ADDR=:8081 RP_TITLE=test.yself.link rp
@@ -8,12 +8,12 @@ package main
 
 import (
 	"encoding/json"
+	"html/template"
 	"log"
 	"net/http"
 	"os"
 	"time"
 
-	"github.com/a-h/templ"
 	"github.com/authfly/cli/server/rp"
 	"github.com/authfly/cli/server/rpui"
 )
@@ -74,18 +74,26 @@ func (a *app) render(w http.ResponseWriter, r *http.Request, status int, s *rp.S
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")
 	w.WriteHeader(status)
-	var body templ.Component
+	var body template.HTML
+	var err error
 	switch {
 	case s != nil:
-		body = SignedIn(t, s)
+		body, err = SignedIn(t, s)
 	case errMsg != "":
-		body = Failed(t, errMsg)
+		body, err = Failed(t, errMsg)
 	default:
-		body = SignedOut(t, a.title)
+		body, err = SignedOut(t, a.title)
 	}
-	if err := Page(rpui.Meta{Title: a.title, Lang: l, Robots: "noindex"}, a.title, l, r.URL.Path, t, body).Render(r.Context(), w); err != nil {
+	if err != nil {
+		log.Printf("render body: %v", err)
+		return
+	}
+	out, err := Page(rpui.Meta{Title: a.title, Lang: l, Robots: "noindex"}, a.title, l, r.URL.Path, t, body)
+	if err != nil {
 		log.Printf("render: %v", err)
+		return
 	}
+	_, _ = w.Write([]byte(out))
 }
 
 var i18n = map[string]map[string]string{

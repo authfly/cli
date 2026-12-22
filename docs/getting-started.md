@@ -37,7 +37,7 @@ Suites: flow (15 steps), security (lock-down, 11), gdpr (11). The Console suite 
 ## What is where
 
 - `server/core`: Go core (Stalwart JMAP management, OIDC client with PKCE, SMTP mailer, signed tokens).
-- `server/web`: hosted pages (templ) and the JSON API; `cmd/authfly`: the server binary.
+- `server/web`: hosted pages (html/template) and the JSON API; `cmd/authfly`: the server binary.
 - `server/deploy`, `cmd/authfly`: the `authfly` CLI (deploy, policy packs, upgrade, rollback, backup, doctor).
 - `apps/demo-react`: the React demo (widgets from authfly/authkit, `@authfly/node` from authfly/authfly via `.deps/`).
 - Widgets, the contract, the SDKs and the Stalwart dev stack / Console live in the sibling repos (README.md).

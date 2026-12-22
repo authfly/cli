@@ -1,8 +1,8 @@
-/* Authfly server styles: the authkit theme (shadcn tokens, dark class), scanned over the UI8Kit 3 templ primitives and
-   the Authfly templ layer (no kit.css in v3). */
+/* Authfly server styles: the authkit theme (shadcn tokens, dark class), scanned over the UI8Kit 3 html/template primitives and
+   the Authfly html/template layer (no kit.css in v3). */
 @import "../../.deps/authkit/packages/ui/react/src/styles/theme.css";
-@source "../../.deps/authkit/packages/ui/templ/ui";
-@source "../../.deps/authkit/packages/ui/templ/authfly";
+@source "../../.deps/authkit/packages/ui/htmltemplate/ui";
+@source "../../.deps/authkit/packages/ui/htmltemplate/authfly";
 @source "./";
 
 /* page body: full height, smoothed text (plain CSS, kept out of class lists) */

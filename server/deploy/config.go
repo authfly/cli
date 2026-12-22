@@ -18,7 +18,7 @@ import (
 
 // Runtimes are the widget runtimes; Adapters the server adapters (docs/deploy.md).
 var (
-	Runtimes = []string{"react", "vue", "svelte", "solid", "templ", "twig", "latte", "jinja2"}
+	Runtimes = []string{"react", "vue", "svelte", "solid", "htmltemplate", "twig", "latte", "jinja2"}
 	Adapters = []string{"node", "bun", "php", "python", "go"}
 	Policies = []string{"none", "gdpr", "us-pii", "ru-152fz"}
 	Targets  = []string{"docker", "incus"}

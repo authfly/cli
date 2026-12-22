@@ -1,6 +1,6 @@
 // Command yself is the YSELF app on yself.link: the welcome page, the public link pages (yself.link/<handle>) and the
 // page editor (/me) for users signed in through accounts.yself.link (OIDC relying party, server/rp). Pages are SSR
-// templ on UI8Kit 3 primitives, no JavaScript needed; data in SQLite, avatars as files, both under YSELF_DATA.
+// html/template on UI8Kit 3 primitives, no JavaScript needed; data in SQLite, avatars as files, both under YSELF_DATA.
 //
 //	YSELF_DATA=/var/lib/yself RP_ISSUER=https://accounts.yself.link RP_PUBLIC_URL=https://yself.link RP_CLIENT_ID=yself-link \
 //	RP_CLIENT_SECRET_FILE=/etc/rp/client-secret RP_ADDR=10.10.10.16:8080 YSELF_TRUSTED_PROXY=10.10.10.10 yself

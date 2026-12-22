@@ -13,7 +13,7 @@ The `authfly` npm package carries no install script and downloads nothing. Its p
 
 ## Wizard (`authfly init`)
 
-1. **App:** runtime (react, vue, svelte, solid, templ, twig, latte, jinja2; the web-component widgets are used directly from authfly/authkit), name, and adapter (node, go, php, python).
+1. **App:** runtime (react, vue, svelte, solid, htmltemplate, twig, latte, jinja2; the web-component widgets are used directly from authfly/authkit), name, and adapter (node, go, php, python).
 2. **Domain:** mail domain, public URL, TLS mode (`acme` / `manual` / `off` for localhost), and ports.
 3. **Sign-in:** methods (magic link and/or password) and OIDC clients (`id:Name=redirect_uri;…`).
 4. **Policy:** pack (gdpr / us-pii / ru-152fz / none), operator, host country, and US states.
@@ -22,7 +22,7 @@ The `authfly` npm package carries no install script and downloads nothing. Its p
 
 Non-interactive example:
 
-    authfly init -y --runtime templ --adapter go --policy ru-152fz --host-country RU --target incus \
+    authfly init -y --runtime htmltemplate --adapter go --policy ru-152fz --host-country RU --target incus \
       --domain example.ru --public-url https://auth.example.ru --tls acme \
       --client "web:Web app=https://example.ru/callback" --channel https://…/channel.json
 
@@ -65,7 +65,7 @@ delegation. Incus 6.3 or later can run OCI images, but this target does not need
 | Combo | Deploy | e2e flow / security / gdpr | Upgrade 0.3.0→0.3.1 | Rollback |
 |---|---|---|---|---|
 | React + GDPR + docker | ok | 15/15, 11/11, 11/11 | ok (44 s, digests verified) | ok (43 s; data from after the upgrade gone; doctor 0 FAIL) |
-| templ/Go + 152-FZ + incus | ok (46 s, doctor 0 FAIL) | 15/15, 11/11, 11/11 | ok (15 s, digests verified). The first try hit "text file busy" and auto-rolled back; fixed with an atomic push | ok (12 s; data from after the upgrade gone; doctor 0 FAIL) |
+| htmltemplate/Go + 152-FZ + incus | ok (46 s, doctor 0 FAIL) | 15/15, 11/11, 11/11 | ok (15 s, digests verified). The first try hit "text file busy" and auto-rolled back; fixed with an atomic push | ok (12 s; data from after the upgrade gone; doctor 0 FAIL) |
 
 ## Not wired / stubbed
 

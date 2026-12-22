@@ -1,8 +1,8 @@
 /* Styles for the Authfly relying-party apps (examples/rp, apps/yself): the authkit theme (shadcn tokens, dark class)
-   scanned over the UI8Kit 3 templ primitives, the Authfly templ layer and the apps' views. Build: bun run css:rp */
+   scanned over the UI8Kit 3 html/template primitives, the Authfly html/template layer and the apps' views. Build: bun run css:rp */
 @import "../../.deps/authkit/packages/ui/react/src/styles/theme.css";
-@source "../../.deps/authkit/packages/ui/templ/ui";
-@source "../../.deps/authkit/packages/ui/templ/authfly";
+@source "../../.deps/authkit/packages/ui/htmltemplate/ui";
+@source "../../.deps/authkit/packages/ui/htmltemplate/authfly";
 @source "./";
 @source "../../examples/rp";
 @source "../../apps/yself";

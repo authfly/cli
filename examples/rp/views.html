@@ -1,0 +1,67 @@
+{{- define "rp_page__body" -}}
+{{- rpui_render "rpui_header" (ui8kit_dict "BrandHref" "/" "BrandIcon" "puzzle" "Brand" .Title "Locale" .Locale "Path" .Path "ThemeLabel" (index .T "theme") "Actions" (af_html)) -}}
+{{- ui8kit_render "box" (ui8kit_dict "Tag" "main" "Class" "w-full px-4 py-12" "Children" .Body) -}}
+{{- end -}}
+
+{{- define "rp_page" -}}
+{{- rpui_render "rpui_document" (ui8kit_dict "Meta" .Meta "Body" (rp_render "rp_page__body" .)) -}}
+{{- end -}}
+
+{{- define "rp_signed_out__btn" -}}
+{{- af_render "authfly_icon" (ui8kit_dict "Name" "log-in" "Size" "sm") -}}{{index .T "signin"}}
+{{- end -}}
+
+{{- define "rp_signed_out__body" -}}
+{{- af_render "authfly_head" (ui8kit_dict "Id" "rp" "Title" .Title "Lead" (index .T "tagline")) -}}
+{{- ui8kit_render "button" (ui8kit_dict "Href" "/auth/login" "Class" (af_skin "button" "default" "w-full") "Attrs" (af_attrs "data-testid" "signin") "Children" (rp_render "rp_signed_out__btn" .)) -}}
+{{- end -}}
+
+{{- define "rp_signed_out" -}}
+{{- af_render "authfly_card" (ui8kit_dict "Class" (af_skin "widgetCard") "Attrs" (af_attrs "data-testid" "rp-signed-out") "Children" (rp_render "rp_signed_out__body" .)) -}}
+{{- end -}}
+
+{{- define "rp_failed__body" -}}
+{{- af_render "authfly_head" (ui8kit_dict "Id" "rp" "Title" (index .T "error")) -}}
+{{- af_render "authfly_alert" (ui8kit_dict "Tone" "destructive" "Icon" "circle-alert" "Id" "rp-error" "TestId" "rp-error-msg" "Message" .Msg) -}}
+{{- ui8kit_render "button" (ui8kit_dict "Href" "/auth/login" "Class" (af_skin "button" "default" "w-full") "Children" (index .T "retry")) -}}
+{{- end -}}
+
+{{- define "rp_failed" -}}
+{{- af_render "authfly_card" (ui8kit_dict "Class" (af_skin "widgetCard") "Attrs" (af_attrs "data-testid" "rp-error") "Children" (rp_render "rp_failed__body" .)) -}}
+{{- end -}}
+
+{{- define "rp_kv__body" -}}
+{{- ui8kit_render "text" (ui8kit_dict "Tag" "span" "Class" (af_text "muted") "Children" .K) -}}
+{{- ui8kit_render "text" (ui8kit_dict "Tag" "span" "Class" "font-semibold" "Children" .V) -}}
+{{- end -}}
+
+{{- define "rp_kv" -}}
+{{- af_render "authfly_stack" (ui8kit_dict "Gap" "0" "Align" "start" "Class" "min-w-0" "Children" (rp_render "rp_kv__body" .)) -}}
+{{- end -}}
+
+{{- define "rp_signed_in__head" -}}
+{{- af_render "authfly_icon_badge" (ui8kit_dict "Icon" "circle-check") -}}
+{{- af_render "authfly_title" (ui8kit_dict "Level" 1 "Id" "rp-title" "Title" (index .T "hello")) -}}
+{{- end -}}
+
+{{- define "rp_signed_in__claims" -}}
+{{- rp_render "rp_kv" (ui8kit_dict "K" (index .T "name") "V" .S.Name) -}}
+{{- rp_render "rp_kv" (ui8kit_dict "K" (index .T "email") "V" .S.Email) -}}
+{{- rp_render "rp_kv" (ui8kit_dict "K" (index .T "sub") "V" .S.Sub) -}}
+{{- end -}}
+
+{{- define "rp_signed_in__logout_btn" -}}
+{{- af_render "authfly_icon" (ui8kit_dict "Name" "log-out" "Size" "sm") -}}{{index .T "signout"}}
+{{- end -}}
+
+{{- define "rp_signed_in__body" -}}
+{{- af_render "authfly_group" (ui8kit_dict "Gap" "4" "Align" "center" "Children" (rp_render "rp_signed_in__head" .)) -}}
+{{- af_render "authfly_stack" (ui8kit_dict "Gap" "4" "Attrs" (af_attrs "data-testid" "claims") "Children" (rp_render "rp_signed_in__claims" .)) -}}
+{{- af_render "authfly_form" (ui8kit_dict "Action" "/auth/logout" "Children" (ui8kit_render "button" (ui8kit_dict "Type" "submit" "Class" (af_skin "button" "outline" "w-full") "Attrs" (af_attrs "data-testid" "signout") "Children" (rp_render "rp_signed_in__logout_btn" .)))) -}}
+{{- ui8kit_render "text" (ui8kit_dict "Class" (af_text "hint") "Children" (index .T "hint")) -}}
+{{- ui8kit_render "button" (ui8kit_dict "Href" "https://accounts.yself.link/account" "Class" (af_skin "button" "ghost" "w-full") "Children" (index .T "account")) -}}
+{{- end -}}
+
+{{- define "rp_signed_in" -}}
+{{- af_render "authfly_card" (ui8kit_dict "Class" (af_skin "widgetCard") "Attrs" (af_attrs "data-testid" "rp-signed-in") "Children" (rp_render "rp_signed_in__body" .)) -}}
+{{- end -}}

@@ -1,4 +1,4 @@
-// Package web is the Authfly HTTP server for the Go / templ family: the hosted pages (generated templ widgets), the
+// Package web is the Authfly HTTP server for Go html/template: the hosted pages (generated html/template widgets), the
 // OIDC handoff for relying parties, and the JSON API the TypeScript, PHP and Python adapters call.
 package web
 
@@ -15,8 +15,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/a-h/templ"
-	blocks "github.com/authfly/authkit/packages/ui/templ/authfly"
+	"html/template"
+	blocks "github.com/authfly/authkit/packages/ui/htmltemplate/authfly"
 	"github.com/authfly/cli/server/core"
 	"github.com/authfly/cli/server/ext"
 	"github.com/authfly/cli/server/idp"
@@ -211,7 +211,7 @@ func (s *Server) signIn(w http.ResponseWriter, r *http.Request, u *core.User) st
 
 // ---- rendering
 
-func (s *Server) render(w http.ResponseWriter, r *http.Request, status int, title string, c templ.Component) {
+func (s *Server) render(w http.ResponseWriter, r *http.Request, status int, title string, body template.HTML) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")
 	w.WriteHeader(status)
@@ -219,7 +219,10 @@ func (s *Server) render(w http.ResponseWriter, r *http.Request, status int, titl
 	if r != nil && r.URL != nil {
 		path = r.URL.Path
 	}
-	_ = Page(s.Svc.Cfg.ProductName, title, s.lang(r), path).Render(templ.WithChildren(r.Context(), c), w)
+	out, err := Page(s.Svc.Cfg.ProductName, title, s.lang(r), path, body)
+	if err == nil {
+		_, _ = w.Write([]byte(out))
+	}
 }
 
 func (s *Server) notice(w http.ResponseWriter, r *http.Request, status int, page, tone, icon, detail string, override map[string]any) {
@@ -231,8 +234,8 @@ func (s *Server) notice(w http.ResponseWriter, r *http.Request, status int, page
 		labels[k] = v
 	}
 	detail = s.loc(r, detail)
-	s.render(w, r, status, s.text(r, page, "title"), blocks.AuthflyNotice(blocks.AuthflyNoticeProps{Id: "authfly", Title: s.text(r, page, "title"), Text: s.text(r, page, "text"),
-		Detail: detail, Icon: icon, Labels: labels, Tone: tone, Action: "link"}))
+	s.render(w, r, status, s.text(r, page, "title"), mustHTML(blocks.AuthflyNotice(blocks.AuthflyNoticeProps{Id: "authfly", Title: s.text(r, page, "title"), Text: s.text(r, page, "text"),
+		Detail: detail, Icon: icon, Labels: labels, Tone: tone, Action: "link"})))
 }
 
 func errText(err error) string {
@@ -295,8 +298,8 @@ func (s *Server) signInView(w http.ResponseWriter, r *http.Request, status int, 
 			}
 		}
 	}
-	s.render(w, r, status, s.text(r, page, "title"), blocks.AuthflySignIn(blocks.AuthflySignInProps{Id: "authfly", Title: s.text(r, page, "title"), Text: text,
-		Action: action, Csrf: s.csrf(w, r), Error: errMsg, Labels: labels, Providers: s.providers(), Method: method, Identifier: map[bool]string{true: "email", false: "any"}[method == "magic"], Social: social}))
+	s.render(w, r, status, s.text(r, page, "title"), mustHTML(blocks.AuthflySignIn(blocks.AuthflySignInProps{Id: "authfly", Title: s.text(r, page, "title"), Text: text,
+		Action: action, Csrf: s.csrf(w, r), Error: errMsg, Labels: labels, Providers: s.providers(), Method: method, Identifier: map[bool]string{true: "email", false: "any"}[method == "magic"], Social: social})))
 }
 
 // ---- pages
@@ -408,8 +411,8 @@ func (s *Server) verifyEmail(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) requestView(w http.ResponseWriter, r *http.Request, status int, page, kind, action, token, errMsg string) {
 	errMsg = s.loc(r, errMsg)
-	s.render(w, r, status, s.text(r, page, "title"), blocks.AuthflyRequest(blocks.AuthflyRequestProps{Id: "authfly", Title: s.text(r, page, "title"), Text: s.text(r, page, "text"),
-		Action: action, Csrf: s.csrf(w, r), Error: errMsg, Labels: s.lab(r, page), Token: token, Kind: kind}))
+	s.render(w, r, status, s.text(r, page, "title"), mustHTML(blocks.AuthflyRequest(blocks.AuthflyRequestProps{Id: "authfly", Title: s.text(r, page, "title"), Text: s.text(r, page, "text"),
+		Action: action, Csrf: s.csrf(w, r), Error: errMsg, Labels: s.lab(r, page), Token: token, Kind: kind})))
 }
 func (s *Server) forgotPage(w http.ResponseWriter, r *http.Request) {
 	if !s.Svc.MailEnabled() {
@@ -456,13 +459,13 @@ func (s *Server) resetPost(w http.ResponseWriter, r *http.Request) {
 		s.requestView(w, r, 400, "reset", "password", "/auth/reset", tok, errText(err))
 		return
 	}
-	s.render(w, r, 200, "Password changed", blocks.AuthflyNotice(blocks.AuthflyNoticeProps{Id: "authfly", Title: "Password changed", Text: "Sign in with your new password.",
-		Icon: "key-round", Tone: "success", Action: "link", Labels: map[string]any{"cta": "Sign in", "ctaHref": "/auth/sign-in", "secondary": "", "secondaryHref": ""}}))
+	s.render(w, r, 200, "Password changed", mustHTML(blocks.AuthflyNotice(blocks.AuthflyNoticeProps{Id: "authfly", Title: "Password changed", Text: "Sign in with your new password.",
+		Icon: "key-round", Tone: "success", Action: "link", Labels: map[string]any{"cta": "Sign in", "ctaHref": "/auth/sign-in", "secondary": "", "secondaryHref": ""}})))
 }
 
 func (s *Server) signOutPage(w http.ResponseWriter, r *http.Request) {
-	s.render(w, r, 200, s.text(r, "signout", "title"), blocks.AuthflyNotice(blocks.AuthflyNoticeProps{Id: "authfly", Title: s.text(r, "signout", "title"), Text: s.text(r, "signout", "text"),
-		Icon: "log-out", Labels: s.lab(r, "signout"), Tone: "default", Action: "form", ActionUrl: "/auth/sign-out", Csrf: s.csrf(w, r)}))
+	s.render(w, r, 200, s.text(r, "signout", "title"), mustHTML(blocks.AuthflyNotice(blocks.AuthflyNoticeProps{Id: "authfly", Title: s.text(r, "signout", "title"), Text: s.text(r, "signout", "text"),
+		Icon: "log-out", Labels: s.lab(r, "signout"), Tone: "default", Action: "form", ActionUrl: "/auth/sign-out", Csrf: s.csrf(w, r)})))
 }
 func (s *Server) signOutPost(w http.ResponseWriter, r *http.Request) {
 	if !s.csrfOK(r) {
@@ -479,8 +482,8 @@ func (s *Server) signOutPost(w http.ResponseWriter, r *http.Request) {
 		s.Svc.Audit.Log("self", u.Sub, "sign_out", "ok", nil)
 	}
 	s.clearCookie(w, cookieSession)
-	s.render(w, r, 200, "Signed out", blocks.AuthflyNotice(blocks.AuthflyNoticeProps{Id: "authfly", Title: "You are signed out", Text: "See you soon.",
-		Icon: "circle-check", Tone: "success", Action: "link", Labels: map[string]any{"cta": "Sign in again", "ctaHref": "/auth/sign-in", "secondary": "", "secondaryHref": ""}}))
+	s.render(w, r, 200, "Signed out", mustHTML(blocks.AuthflyNotice(blocks.AuthflyNoticeProps{Id: "authfly", Title: "You are signed out", Text: "See you soon.",
+		Icon: "circle-check", Tone: "success", Action: "link", Labels: map[string]any{"cta": "Sign in again", "ctaHref": "/auth/sign-in", "secondary": "", "secondaryHref": ""}})))
 }
 
 func methodName(m string) string {
