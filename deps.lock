@@ -2,4 +2,4 @@
 # name     url                                         commit
 authkit    https://github.com/authfly/authkit.git      7f0fdd3a2b86309ead4a35454e153ad6961aee94
 authfly    https://github.com/authfly/authfly.git      a20cff60d67dc645383b62b588b4c016d1ad1d6b
-stalwart   https://github.com/authfly/stalwart.git     41582ffb77b176b520a5dc279ef1020c388c870a
+stalwart   https://github.com/authfly/stalwart.git     cefb229220a0588114b7261d864b5f7368c386c4
