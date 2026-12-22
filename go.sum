@@ -1,5 +1,5 @@
-github.com/authfly/authkit/packages/ui/htmltemplate v0.0.0-20261222151718-9959d11d8deb h1:N17nGp/qtS909rEt/buUstItZf7XbHdtDda1V+xZ0wc=
-github.com/authfly/authkit/packages/ui/htmltemplate v0.0.0-20261222151718-9959d11d8deb/go.mod h1:SNoxAL9OrZ2SjSvxNygq7rLosEAdgwJUzyt2OB8rXqQ=
+github.com/authfly/authkit/packages/ui/htmltemplate v0.0.0-20261222163027-7f0fdd3a2b86 h1:2M8T0sbmiF6LV7I4CC2oGvqN7A+zFz8/pFgv9PeaDIo=
+github.com/authfly/authkit/packages/ui/htmltemplate v0.0.0-20261222163027-7f0fdd3a2b86/go.mod h1:SNoxAL9OrZ2SjSvxNygq7rLosEAdgwJUzyt2OB8rXqQ=
 github.com/bmatcuk/doublestar/v4 v4.10.3 h1:1UIv1+fqH3++ViVkpnaPTB+Pi1UHycnPFAq14zgK+gI=
 github.com/bmatcuk/doublestar/v4 v4.10.3/go.mod h1:xBQ8jztBU6kakFMg+8WGxn0c6z1fTSPVIjEY1Wr7jzc=
 github.com/cespare/xxhash/v2 v2.3.0 h1:UL815xU9SqsFlibzuggzjXhog7bL6oX9BbNZnL2UFvs=

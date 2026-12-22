@@ -5,7 +5,7 @@ go 1.27.3
 toolchain go1.27.5
 
 require (
-	github.com/authfly/authkit/packages/ui/htmltemplate v0.0.0-20261222151718-9959d11d8deb
+	github.com/authfly/authkit/packages/ui/htmltemplate v0.0.0-20261222163027-7f0fdd3a2b86
 	github.com/go-jose/go-jose/v4 v4.1.6
 	github.com/zitadel/oidc/v3 v3.51.16
 	golang.org/x/crypto v0.60.0

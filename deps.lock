@@ -1,5 +1,5 @@
 # Pinned sibling repos (tools/deps.sh checks them out into .deps/<name>). Update a pin: tools/deps.sh --bump <name>.
 # name     url                                         commit
-authkit    https://github.com/authfly/authkit.git      9959d11d8debd60bd55bd5e7bc9ba889a5466bc6
+authkit    https://github.com/authfly/authkit.git      7f0fdd3a2b86309ead4a35454e153ad6961aee94
 authfly    https://github.com/authfly/authfly.git      a20cff60d67dc645383b62b588b4c016d1ad1d6b
-stalwart   https://github.com/authfly/stalwart.git     783fbf1f0eb4ad4577868e3e34643dfb133b6129
+stalwart   https://github.com/authfly/stalwart.git     41582ffb77b176b520a5dc279ef1020c388c870a
