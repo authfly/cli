@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.5.0 — unreleased (not published yet)
+
+- **Breaking: templ removed, Go `html/template` instead.** `server/web` (accounts), `server/rpui`, `examples/rp` and
+  `apps/yself` render with `html/template` on `github.com/authfly/authkit/packages/ui/htmltemplate` (stdlib only,
+  embedded templates); `a-h/templ` is gone from the CLI. In authkit the `templ` target and `packages/ui/templ` are
+  removed (consumers of `packages/ui/templ` move to `packages/ui/htmltemplate`), and the brand registry at
+  registry.buildy.tw/authfly/ serves `htmltemplate` instead of `templ` (cli `89ef4ea`; authkit `9959d11`, `78d4730`).
+- **Console on Laravel Go**: authfly/stalwart's Console moves from templ to `go.laravel.com v0.2.0` +
+  `html/template` (controllers, framework sessions and CSRF, templates parsed at start-up); built into the release
+  as before (stalwart `b5de170`).
+- **UI8Kit primitives `@ui8kit/registry@3.7.1`** (`ui8kit@3.7.3`) in all 9 targets: React, Vue 3, Svelte 5, Solid,
+  Web Components, htmltemplate, Twig, Latte, Jinja2 (authkit `7f0fdd3`, codegen `7939185`).
+- **Default locale**: `AUTHFLY_DEFAULT_LOCALE` / `RP_DEFAULT_LOCALE` (see 2026-11-11 below, cli `4b75be2`).
+- Go 1.27.3 (toolchain go1.27.5). Pins: authkit `7f0fdd3`, authfly `a20cff6`, stalwart `41582ff` (cli `a6f2d02`).
+
 ## 2026-11-11 — default locale option
 
 - **`AUTHFLY_DEFAULT_LOCALE=ru|en`** (accounts) and **`RP_DEFAULT_LOCALE=ru|en`** (yself and any app on `server/rp`,
