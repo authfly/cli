@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.5.0 — unreleased (not published yet)
+## 0.5.0 — 2026-12-23 (cli release)
 
 - **Breaking: templ removed, Go `html/template` instead.** `server/web` (accounts), `server/rpui`, `examples/rp` and
   `apps/yself` render with `html/template` on `github.com/authfly/authkit/packages/ui/htmltemplate` (stdlib only,
