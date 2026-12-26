@@ -7,9 +7,9 @@ import (
 	"strings"
 	"time"
 
-	"html/template"
 	blocks "github.com/authfly/authkit/packages/ui/htmltemplate/authfly"
 	"github.com/authfly/cli/server/core"
+	"html/template"
 )
 
 type mfaPending struct {
@@ -83,7 +83,7 @@ func (s *Server) renderPortal(w http.ResponseWriter, r *http.Request, status int
 		s.textLang(loc, "nav", "privacy"),
 		s.textLang(loc, "nav", "signout"),
 		portalName(s.user(r)), portalEmail(s.user(r)), s.textLang(loc, "nav", "title"),
-		body,
+		body, s.pageChrome(r),
 	)
 	if err == nil {
 		_, _ = w.Write([]byte(out))

@@ -33,20 +33,39 @@ func webRender(name string, data any) (template.HTML, error) {
 	return template.HTML(b.String()), nil
 }
 
+// pageChrome is optional operator branding threaded into layout.html.
+type pageChrome struct {
+	BrandCSS string // "/assets/brand.css" when AUTHFLY_CUSTOM_CSS_FILE is set
+	Favicon  string // "/assets/favicon" when AUTHFLY_FAVICON_FILE is set
+	Logo     string // "/assets/brand-logo" when AUTHFLY_LOGO_FILE is set
+	Skin     string // validated slug for html[data-skin]
+}
+
+func chromeFields(c pageChrome) map[string]any {
+	return map[string]any{
+		"BrandCSS": c.BrandCSS,
+		"Favicon":  c.Favicon,
+		"Logo":     c.Logo,
+		"Skin":     c.Skin,
+	}
+}
+
 // Page renders the Authfly page chrome around body.
-func Page(product, title, locale, path string, body template.HTML) (template.HTML, error) {
-	return webRender("web_page", map[string]any{
+func Page(product, title, locale, path string, body template.HTML, chrome pageChrome) (template.HTML, error) {
+	data := map[string]any{
 		"Product": product,
 		"Title":   title,
 		"Locale":  locale,
 		"Path":    path,
 		"Body":    body,
-	})
+	}
+	maps.Copy(data, chromeFields(chrome))
+	return webRender("web_page", data)
 }
 
 // PortalShell renders the signed-in account chrome around body.
-func PortalShell(product, title, locale, path, nav, home, personal, security, apps, privacy, signout, userName, userEmail, navLabel string, body template.HTML) (template.HTML, error) {
-	return webRender("web_portal_shell", map[string]any{
+func PortalShell(product, title, locale, path, nav, home, personal, security, apps, privacy, signout, userName, userEmail, navLabel string, body template.HTML, chrome pageChrome) (template.HTML, error) {
+	data := map[string]any{
 		"Product":   product,
 		"Title":     title,
 		"Locale":    locale,
@@ -62,7 +81,9 @@ func PortalShell(product, title, locale, path, nav, home, personal, security, ap
 		"UserEmail": userEmail,
 		"NavLabel":  navLabel,
 		"Body":      body,
-	})
+	}
+	maps.Copy(data, chromeFields(chrome))
+	return webRender("web_portal_shell", data)
 }
 
 func mustHTML(h template.HTML, err error) template.HTML {

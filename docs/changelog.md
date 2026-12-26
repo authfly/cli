@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- **Runtime branding hooks**: optional `AUTHFLY_CUSTOM_CSS_FILE` (`/assets/brand.css` after `app.css`),
+  `AUTHFLY_FAVICON_FILE` (`/favicon.ico` and `/assets/favicon`), `AUTHFLY_LOGO_FILE` (`/assets/brand-logo` as a
+  safe `<img>`, never inlined SVG), and `AUTHFLY_DEFAULT_SKIN` plus `?skin=` (`data-skin` on `<html>`, slug
+  `^[a-z0-9_-]{1,32}$`). Files are validated at start-up (exist, readable, type, size caps). Unset = unchanged
+  chrome. See [Getting started — Runtime branding](getting-started.md#runtime-branding).
+
 ## 0.5.0 — 2026-12-23 (cli release)
 
 - **Breaking: templ removed, Go `html/template` instead.** `server/web` (accounts), `server/rpui`, `examples/rp` and
