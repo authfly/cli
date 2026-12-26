@@ -46,7 +46,7 @@
 
 {{- define "web_brand" -}}
 {{- if .Logo -}}
-<img src="/assets/brand-logo" alt="" width="24" height="24" class="size-6 object-contain"/>
+<img src="/assets/brand-logo" alt="" width="24" height="24" class="h-6 w-6 object-contain"/>
 {{- else -}}
 {{- af_render "authfly_icon" (ui8kit_dict "Name" "shield-check" "Size" "md") -}}
 {{- end -}}
