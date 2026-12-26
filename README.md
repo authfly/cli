@@ -46,3 +46,5 @@ Apache-2.0, © Authfly
 ## UI (UI8Kit 3)
 
 `server/web` renders with UI8Kit 3 html/template primitives and Authfly widgets from `github.com/authfly/authkit/packages/ui/htmltemplate` (direct Go module dependency, CSS sources pinned in `deps.lock`). `apps/demo-react` uses `@authfly/react` primitives (`src/ui/*`) and widgets (`src/authfly`). After template edits: rebuild `server/web/assets/app.css` (`bun run css`), `go vet ./... && go test ./...`.
+
+Runtime branding (optional, no source changes): `AUTHFLY_CUSTOM_CSS_FILE`, `AUTHFLY_FAVICON_FILE`, `AUTHFLY_LOGO_FILE`, `AUTHFLY_DEFAULT_SKIN` (and `?skin=`). See [Getting started — Runtime branding](docs/getting-started.md#runtime-branding).

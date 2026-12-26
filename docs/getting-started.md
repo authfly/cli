@@ -41,3 +41,34 @@ Suites: flow (15 steps), security (lock-down, 11), gdpr (11). The Console suite 
 - `server/deploy`, `cmd/authfly`: the `authfly` CLI (deploy, policy packs, upgrade, rollback, backup, doctor).
 - `apps/demo-react`: the React demo (widgets from authfly/authkit, `@authfly/node` from authfly/authfly via `.deps/`).
 - Widgets, the contract, the SDKs and the Stalwart dev stack / Console live in the sibling repos (README.md).
+
+## Runtime branding
+
+Authfly's hosted pages ship a generic chrome. A deployment customizes the visual theme, favicon, and logo
+from files on disk — no fork, no rebuild. Unset variables keep the built-in look.
+
+| Variable | Default | Role |
+|---|---|---|
+| `AUTHFLY_CUSTOM_CSS_FILE` | unset | Path to a CSS file served at `/assets/brand.css` (`text/css; charset=utf-8`). Linked **after** `/assets/app.css` so token overrides win. Max 512 KiB. |
+| `AUTHFLY_FAVICON_FILE` | unset | Path to a favicon (`.ico`, `.svg`, `.png`) served at `/favicon.ico` and `/assets/favicon`. Max 1 MiB. |
+| `AUTHFLY_LOGO_FILE` | unset | Path to a logo (`.svg`, `.png`, `.webp`, `.jpg`/`.jpeg`) served at `/assets/brand-logo` and shown as an `<img>` in place of the default shield icon. SVG is never inlined. Max 1 MiB. |
+| `AUTHFLY_DEFAULT_SKIN` | unset | Optional skin slug (`^[a-z0-9_-]{1,32}$`) set as `data-skin` on `<html>`. Invalid values are ignored. |
+
+A valid `?skin=<slug>` on any hosted page overrides `AUTHFLY_DEFAULT_SKIN`. Invalid or empty query values are
+ignored (never reflected). Brand CSS can then switch palettes with `html[data-skin="…"] { … }`.
+
+Configured paths are opened at start-up. A missing, unreadable, oversized, or wrong-type file exits with a
+named error (`AUTHFLY_LOGO_FILE: …`). Example:
+
+```sh
+AUTHFLY_CUSTOM_CSS_FILE=/etc/authfly/brand.css
+AUTHFLY_FAVICON_FILE=/etc/authfly/favicon.svg
+AUTHFLY_LOGO_FILE=/etc/authfly/logo.svg
+AUTHFLY_DEFAULT_SKIN=dawn
+```
+
+```css
+/* /etc/authfly/brand.css — override UI8Kit / shadcn tokens */
+:root { --primary: 222 47% 11%; }
+html[data-skin="dawn"] { --primary: 32 95% 44%; }
+```

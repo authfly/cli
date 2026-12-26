@@ -15,11 +15,11 @@ import (
 	"sync"
 	"time"
 
-	"html/template"
 	blocks "github.com/authfly/authkit/packages/ui/htmltemplate/authfly"
 	"github.com/authfly/cli/server/core"
 	"github.com/authfly/cli/server/ext"
 	"github.com/authfly/cli/server/idp"
+	"html/template"
 )
 
 //go:embed labels.json
@@ -50,6 +50,8 @@ type Server struct {
 	Limiter *RateLimiter
 	// IdP, when set, makes Authfly the OpenID provider (server/idp); nil keeps the legacy Stalwart-issuer proxy.
 	IdP *idp.Provider
+	// Brand is optional operator theming loaded from disk (see LoadBrand). Zero value = built-in chrome.
+	Brand Brand
 }
 
 func New(svc *core.Service, reg ext.Registry, clients []Client, secure bool) *Server {
@@ -64,7 +66,13 @@ func New(svc *core.Service, reg ext.Registry, clients []Client, secure bool) *Se
 // Handler returns the routes.
 func (s *Server) Handler() http.Handler {
 	m := http.NewServeMux()
-	m.Handle("GET /assets/", http.FileServerFS(assets))
+	m.Handle("GET /assets/", withAssetHeaders(http.FileServerFS(assets)))
+	m.HandleFunc("GET /assets/brand.css", s.brandCSS)
+	m.HandleFunc("GET /assets/brand-logo", s.brandLogo)
+	m.HandleFunc("GET /assets/favicon", s.brandFavicon)
+	if len(s.Brand.Favicon) > 0 {
+		m.HandleFunc("GET /favicon.ico", s.brandFavicon)
+	}
 	m.HandleFunc("GET /legal/{doc}", s.legalDoc)
 	m.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
 		if s.user(r) != nil {
@@ -219,7 +227,7 @@ func (s *Server) render(w http.ResponseWriter, r *http.Request, status int, titl
 	if r != nil && r.URL != nil {
 		path = r.URL.Path
 	}
-	out, err := Page(s.Svc.Cfg.ProductName, title, s.lang(r), path, body)
+	out, err := Page(s.Svc.Cfg.ProductName, title, s.lang(r), path, body, s.pageChrome(r))
 	if err == nil {
 		_, _ = w.Write([]byte(out))
 	}

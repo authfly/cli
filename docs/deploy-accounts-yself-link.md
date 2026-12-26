@@ -26,6 +26,10 @@ off; create an invite with `authfly invite create`.
 | `AUTHFLY_CLIENTS` | `[]` | JSON array of relying parties `{id,name,redirect_uris}`. |
 | `AUTHFLY_REQUIRE_VERIFIED` | `true` | Refuse password sign-in until the address is verified. |
 | `AUTHFLY_PRODUCT` | `Authfly` | Product name in chrome and mail. |
+| `AUTHFLY_CUSTOM_CSS_FILE` | unset | Optional CSS file served at `/assets/brand.css` (after `app.css`). Max 512 KiB. |
+| `AUTHFLY_FAVICON_FILE` | unset | Optional favicon (`.ico`/`.svg`/`.png`) at `/favicon.ico` and `/assets/favicon`. Max 1 MiB. |
+| `AUTHFLY_LOGO_FILE` | unset | Optional logo (`.svg`/`.png`/`.webp`/`.jpg`) at `/assets/brand-logo`, rendered as `<img>`. Max 1 MiB. |
+| `AUTHFLY_DEFAULT_SKIN` | unset | Optional `data-skin` slug (`^[a-z0-9_-]{1,32}$`); `?skin=` on a page overrides it. |
 | `AUTHFLY_DEFAULT_LOCALE` | empty | `ru` or `en`: page language for users who have not switched (the `authfly_lang` cookie still wins); `Accept-Language` is then ignored. Empty: `Accept-Language`, else `en`. RPs: `RP_DEFAULT_LOCALE` (yself, `rp.DefaultLang`). |
 | `STALWART_URL` | `http://localhost:8080` | Internal Stalwart HTTP (`http://10.10.10.124:8088` here). |
 | `STALWART_ADMIN` / `_FILE` | `admin:admin` | Bootstrap / management credential. |

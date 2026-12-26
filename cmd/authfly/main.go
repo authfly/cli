@@ -140,7 +140,12 @@ func main() {
 	if v := env("AUTHFLY_CONSENT_VERSION", ""); v != "" {
 		web.TermsVersion = v
 	}
+	brand, err := web.LoadBrandFromEnv()
+	if err != nil {
+		log.Fatal(err)
+	}
 	srv := web.New(svc, reg, clients, strings.HasPrefix(svc.Cfg.PublicURL, "https://"))
+	srv.Brand = brand
 	srv.Limiter = web.NewRateLimiter(0, 0, web.ParseTrustedProxies(env("AUTHFLY_TRUSTED_PROXIES", "127.0.0.1,::1")))
 	if env("AUTHFLY_IDP", "off") == "on" { // Authfly is the OpenID provider (own ES256 keys); off = Stalwart issuer proxy (rollback)
 		var cc []idp.ClientConfig

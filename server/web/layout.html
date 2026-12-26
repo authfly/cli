@@ -1,11 +1,17 @@
 {{- define "web_document" -}}
 <!DOCTYPE html>
-<html lang="{{.Locale}}">
+<html lang="{{.Locale}}"{{if .Skin}} data-skin="{{.Skin}}"{{end}}>
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>{{.Title}}</title>
 <link rel="stylesheet" href="/assets/app.css"/>
+{{- if .BrandCSS}}
+<link rel="stylesheet" href="/assets/brand.css"/>
+{{- end}}
+{{- if .Favicon}}
+<link rel="icon" href="/assets/favicon"/>
+{{- end}}
 <script src="/assets/theme.js"></script>
 </head>
 <body class="bg-background text-foreground">{{.Body}}</body>
@@ -39,7 +45,11 @@
 {{- end -}}
 
 {{- define "web_brand" -}}
+{{- if .Logo -}}
+<img src="/assets/brand-logo" alt="" width="24" height="24" class="size-6 object-contain"/>
+{{- else -}}
 {{- af_render "authfly_icon" (ui8kit_dict "Name" "shield-check" "Size" "md") -}}
+{{- end -}}
 {{- ui8kit_render "text" (ui8kit_dict "Tag" "span" "Children" .Product) -}}
 {{- end -}}
 
@@ -61,7 +71,7 @@
 {{- end -}}
 
 {{- define "web_page" -}}
-{{- web_render "web_document" (ui8kit_dict "Title" (af_cat .Title " - " .Product) "Locale" .Locale "Body" (web_render "web_page__body" .)) -}}
+{{- web_render "web_document" (ui8kit_dict "Title" (af_cat .Title " - " .Product) "Locale" .Locale "Skin" .Skin "BrandCSS" .BrandCSS "Favicon" .Favicon "Body" (web_render "web_page__body" .)) -}}
 {{- end -}}
 
 {{- define "web_nav_item__inner" -}}
@@ -119,5 +129,5 @@
 {{- end -}}
 
 {{- define "web_portal_shell" -}}
-{{- web_render "web_document" (ui8kit_dict "Title" (af_cat .Title " - " .Product) "Locale" .Locale "Body" (web_render "web_portal__body" .)) -}}
+{{- web_render "web_document" (ui8kit_dict "Title" (af_cat .Title " - " .Product) "Locale" .Locale "Skin" .Skin "BrandCSS" .BrandCSS "Favicon" .Favicon "Body" (web_render "web_portal__body" .)) -}}
 {{- end -}}
